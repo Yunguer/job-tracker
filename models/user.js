@@ -13,8 +13,9 @@ async function create(userInputValues = {}) {
   return newUser;
 
   async function runInsertQuery(userInputValues) {
-    const results = await database.query({
-      text: `
+    try {
+      const results = await database.query({
+        text: `
         INSERT INTO
           users (username, email, password)
         VALUES
@@ -22,14 +23,17 @@ async function create(userInputValues = {}) {
         RETURNING
           *
         ;`,
-      values: [
-        userInputValues.username,
-        userInputValues.email,
-        userInputValues.password,
-      ],
-    });
+        values: [
+          userInputValues.username,
+          userInputValues.email,
+          userInputValues.password,
+        ],
+      });
 
-    return results.rows[0];
+      return results.rows[0];
+    } catch (error) {
+      throw translateUniqueConstraintError(error) || error;
+    }
   }
 }
 
@@ -127,6 +131,32 @@ async function validateUniqueEmail(email) {
 
 async function hashPasswordInObject(userInputValues) {
   userInputValues.password = await password.hash(userInputValues.password);
+}
+
+// A checagem de duplicado (SELECT) e o INSERT não são atômicos: numa corrida,
+// quem segura o duplicado é a constraint UNIQUE do banco (código 23505).
+// Traduzimos esse caso para o mesmo ValidationError 400 do caminho comum.
+function translateUniqueConstraintError(error) {
+  const pgError = error?.cause;
+  if (pgError?.code !== "23505") {
+    return null;
+  }
+
+  if (pgError.constraint === "users_username_key") {
+    return new ValidationError({
+      message: "O username informado já está sendo utilizado.",
+      action: "Utilize outro username para realizar o cadastro.",
+    });
+  }
+
+  if (pgError.constraint === "users_email_key") {
+    return new ValidationError({
+      message: "O email informado já está sendo utilizado.",
+      action: "Utilize outro email para realizar o cadastro.",
+    });
+  }
+
+  return null;
 }
 
 const user = {
