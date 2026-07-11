@@ -1,0 +1,5 @@
+# Secretlint nos arquivos staged (bloqueia commit se achar segredo).
+FILES=$(git diff --cached --name-only --diff-filter=ACMR | sed 's| |\\ |g')
+[ -z "$FILES" ] && exit 0
+
+echo "$FILES" | xargs ./node_modules/.bin/secretlint

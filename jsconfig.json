@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"],
+      "infra/*": ["./infra/*"],
+      "models/*": ["./models/*"],
+      "components/*": ["./components/*"],
+      "lib/*": ["./lib/*"],
+      "tests/*": ["./tests/*"]
+    }
+  }
+}
