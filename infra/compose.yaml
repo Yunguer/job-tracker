@@ -1,0 +1,9 @@
+services:
+  database:
+    container_name: "postgres-dev-jobtracker"
+    image: "postgres:16.0-alpine3.18"
+    env_file:
+      - ../.env.development
+    ports:
+      # Host 5433 → container 5432 (o 5MinutosComDeus já ocupa a 5432 do host).
+      - "5433:5432"
