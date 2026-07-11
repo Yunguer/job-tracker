@@ -20,4 +20,20 @@ describe("models/password", () => {
 
     expect(await password.compare("outrasenha", hash)).toBe(false);
   });
+
+  test("o PEPPER participa do hash: outro pepper não confere", async () => {
+    const originalPepper = process.env.PEPPER;
+    try {
+      process.env.PEPPER = "pepper_a";
+      const hash = await password.hash("senha123");
+
+      process.env.PEPPER = "pepper_b";
+      expect(await password.compare("senha123", hash)).toBe(false);
+
+      process.env.PEPPER = "pepper_a";
+      expect(await password.compare("senha123", hash)).toBe(true);
+    } finally {
+      process.env.PEPPER = originalPepper;
+    }
+  });
 });
