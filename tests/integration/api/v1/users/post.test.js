@@ -229,5 +229,36 @@ describe("POST /api/v1/users", () => {
         status_code: 400,
       });
     });
+
+    test("Com requisições simultâneas idênticas (corrida de duplicado)", async () => {
+      const payload = {
+        username: "corrida",
+        email: "corrida@curso.dev",
+        password: "senha123",
+      };
+
+      const [resposta1, resposta2] = await Promise.all([
+        fetch("http://localhost:3000/api/v1/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
+        fetch("http://localhost:3000/api/v1/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
+      ]);
+
+      const statuses = [resposta1.status, resposta2.status].sort();
+      expect(statuses).toEqual([201, 400]);
+
+      const respostaDuplicada =
+        resposta1.status === 400 ? resposta1 : resposta2;
+      const corpoDuplicado = await respostaDuplicada.json();
+      expect(corpoDuplicado.name).toBe("ValidationError");
+      expect(corpoDuplicado.status_code).toBe(400);
+      expect(corpoDuplicado.message).toMatch(/já está sendo utilizado\.$/);
+    });
   });
 });
