@@ -4,6 +4,7 @@ import {
   ValidationError,
   NotFoundError,
   UnauthorizedError,
+  ServiceError,
 } from "infra/errors.js";
 
 // Handlers do next-connect: método não suportado → 405; erros conhecidos mantêm o
@@ -18,7 +19,8 @@ function onErrorHandler(error, request, response) {
   if (
     error instanceof ValidationError ||
     error instanceof NotFoundError ||
-    error instanceof UnauthorizedError
+    error instanceof UnauthorizedError ||
+    error instanceof ServiceError
   ) {
     return response.status(error.statusCode).json(error);
   }
