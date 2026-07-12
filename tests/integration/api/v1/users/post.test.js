@@ -260,5 +260,47 @@ describe("POST /api/v1/users", () => {
       expect(corpoDuplicado.status_code).toBe(400);
       expect(corpoDuplicado.message).toMatch(/já está sendo utilizado\.$/);
     });
+
+    test("Com username não-string", async () => {
+      const response = await fetch("http://localhost:3000/api/v1/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: 123,
+          email: "naostring@curso.dev",
+          password: "senha123",
+        }),
+      });
+      expect(response.status).toBe(400);
+
+      const responseBody = await response.json();
+      expect(responseBody).toEqual({
+        name: "ValidationError",
+        message: "O username é obrigatório.",
+        action: "Informe um username para realizar o cadastro.",
+        status_code: 400,
+      });
+    });
+
+    test("Com senha não-string", async () => {
+      const response = await fetch("http://localhost:3000/api/v1/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: "senhanumerica",
+          email: "senhanumerica@curso.dev",
+          password: 12345678,
+        }),
+      });
+      expect(response.status).toBe(400);
+
+      const responseBody = await response.json();
+      expect(responseBody).toEqual({
+        name: "ValidationError",
+        message: "A senha é obrigatória.",
+        action: "Informe uma senha para realizar o cadastro.",
+        status_code: 400,
+      });
+    });
   });
 });

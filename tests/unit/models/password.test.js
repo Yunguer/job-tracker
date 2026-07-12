@@ -36,4 +36,20 @@ describe("models/password", () => {
       process.env.PEPPER = originalPepper;
     }
   });
+
+  test("em produção, PEPPER ausente derruba o hash em vez de degradar", async () => {
+    const originalPepper = process.env.PEPPER;
+    const originalNodeEnv = process.env.NODE_ENV;
+    try {
+      delete process.env.PEPPER;
+      process.env.NODE_ENV = "production";
+
+      await expect(password.hash("senha123")).rejects.toThrow(
+        "PEPPER não configurado em produção.",
+      );
+    } finally {
+      process.env.PEPPER = originalPepper;
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
 });
