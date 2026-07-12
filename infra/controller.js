@@ -1,3 +1,4 @@
+import * as cookie from "cookie";
 import {
   InternalServerError,
   MethodNotAllowedError,
@@ -6,6 +7,7 @@ import {
   UnauthorizedError,
   ServiceError,
 } from "infra/errors.js";
+import session from "models/session.js";
 
 // Handlers do next-connect: método não suportado → 405; erros conhecidos mantêm o
 // status; erros inesperados viram 500 (InternalServerError) sem vazar detalhes.
@@ -30,11 +32,36 @@ function onErrorHandler(error, request, response) {
   response.status(publicErrorObject.statusCode).json(publicErrorObject);
 }
 
+// Grava o cookie de sessão (HttpOnly; Secure só em produção) com a mesma
+// validade da sessão.
+function setSessionCookie(sessionToken, response) {
+  const setCookie = cookie.serialize("session_id", sessionToken, {
+    path: "/",
+    maxAge: session.EXPIRATION_IN_MILLISECONDS / 1000,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
+  response.setHeader("Set-Cookie", setCookie);
+}
+
+// Invalida o cookie de sessão no navegador (logout).
+function clearSessionCookie(response) {
+  const setCookie = cookie.serialize("session_id", "invalid", {
+    path: "/",
+    maxAge: -1,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
+  response.setHeader("Set-Cookie", setCookie);
+}
+
 const controller = {
   errorHandlers: {
     onNoMatch: onNoMatchHandler,
     onError: onErrorHandler,
   },
+  setSessionCookie,
+  clearSessionCookie,
 };
 
 export default controller;
