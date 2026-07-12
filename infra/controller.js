@@ -39,6 +39,7 @@ function setSessionCookie(sessionToken, response) {
     path: "/",
     maxAge: session.EXPIRATION_IN_MILLISECONDS / 1000,
     httpOnly: true,
+    sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
   });
   response.setHeader("Set-Cookie", setCookie);
@@ -50,6 +51,7 @@ function clearSessionCookie(response) {
     path: "/",
     maxAge: -1,
     httpOnly: true,
+    sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
   });
   response.setHeader("Set-Cookie", setCookie);
