@@ -47,12 +47,22 @@ async function createSession(userId) {
   return await session.create(userId);
 }
 
+async function createAdminUser(userObject) {
+  const createdUser = await createUser(userObject);
+  await database.query({
+    text: "UPDATE users SET admin = true WHERE id = $1;",
+    values: [createdUser.id],
+  });
+  return createdUser;
+}
+
 const orchestrator = {
   waitForAllServices,
   clearDatabase,
   runPendingMigrations,
   createUser,
   createSession,
+  createAdminUser,
 };
 
 export default orchestrator;
