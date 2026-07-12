@@ -4,6 +4,7 @@ import migrator from "models/migrator.js";
 import { faker } from "@faker-js/faker";
 import user from "models/user.js";
 import session from "models/session.js";
+import vaga from "models/vaga.js";
 
 // Orquestrador dos testes de integração: espera o servidor subir e prepara o banco.
 
@@ -56,6 +57,14 @@ async function createAdminUser(userObject) {
   return createdUser;
 }
 
+async function createVaga(userId, vagaObject) {
+  return await vaga.create(userId, {
+    empresa: faker.company.name().slice(0, 100),
+    cargo: "Desenvolvedor",
+    ...vagaObject,
+  });
+}
+
 const orchestrator = {
   waitForAllServices,
   clearDatabase,
@@ -63,6 +72,7 @@ const orchestrator = {
   createUser,
   createSession,
   createAdminUser,
+  createVaga,
 };
 
 export default orchestrator;
