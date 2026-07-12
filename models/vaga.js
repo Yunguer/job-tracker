@@ -70,15 +70,24 @@ async function findAllByUserId(userId) {
   return results.rows.map(formatVaga);
 }
 
-// O driver devolve colunas `date` como Date; a API fala "YYYY-MM-DD".
+// O driver devolve colunas `date` como Date (meia-noite LOCAL); a API fala
+// "YYYY-MM-DD". Formatar pelas partes locais evita o deslocamento de um dia
+// que o toISOString (UTC) causaria em fusos a leste do UTC.
 function formatVaga(vagaRow) {
   if (!vagaRow) return vagaRow;
   return {
     ...vagaRow,
-    data_aplicacao: vagaRow.data_aplicacao
-      ? new Date(vagaRow.data_aplicacao).toISOString().slice(0, 10)
-      : null,
+    data_aplicacao: formatDataAplicacao(vagaRow.data_aplicacao),
   };
+}
+
+function formatDataAplicacao(valor) {
+  if (!valor) return null;
+  const data = new Date(valor);
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
 }
 
 function validateEmpresaECargo(vagaInputValues, { obrigatorios }) {
