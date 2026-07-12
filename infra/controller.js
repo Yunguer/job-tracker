@@ -5,6 +5,7 @@ import {
   ValidationError,
   NotFoundError,
   UnauthorizedError,
+  ForbiddenError,
   ServiceError,
 } from "infra/errors.js";
 import session from "models/session.js";
@@ -22,6 +23,7 @@ function onErrorHandler(error, request, response) {
     error instanceof ValidationError ||
     error instanceof NotFoundError ||
     error instanceof UnauthorizedError ||
+    error instanceof ForbiddenError ||
     error instanceof ServiceError
   ) {
     return response.status(error.statusCode).json(error);
