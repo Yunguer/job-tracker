@@ -77,7 +77,10 @@ function validateRequiredFields(userInputValues) {
     });
   }
 
-  if (typeof userInputValues.password !== "string" || userInputValues.password === "") {
+  if (
+    typeof userInputValues.password !== "string" ||
+    userInputValues.password === ""
+  ) {
     throw new ValidationError({
       message: "A senha é obrigatória.",
       action: "Informe uma senha para realizar o cadastro.",
