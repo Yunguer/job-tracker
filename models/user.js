@@ -151,14 +151,20 @@ function translateUniqueConstraintError(error) {
     return null;
   }
 
-  if (pgError.constraint === "users_username_key") {
+  if (
+    pgError.constraint === "users_username_key" ||
+    pgError.constraint === "users_username_lower_unique"
+  ) {
     return new ValidationError({
       message: "O username informado já está sendo utilizado.",
       action: "Utilize outro username para realizar o cadastro.",
     });
   }
 
-  if (pgError.constraint === "users_email_key") {
+  if (
+    pgError.constraint === "users_email_key" ||
+    pgError.constraint === "users_email_lower_unique"
+  ) {
     return new ValidationError({
       message: "O email informado já está sendo utilizado.",
       action: "Utilize outro email para realizar o cadastro.",
