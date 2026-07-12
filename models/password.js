@@ -12,7 +12,13 @@ async function compare(providedPassword, storedHash) {
 }
 
 function addPepper(password) {
-  return password + (process.env.PEPPER || "");
+  const pepper = process.env.PEPPER;
+  if (!pepper && process.env.NODE_ENV === "production") {
+    // Sem pepper em produção os hashes nasceriam desprotegidos em silêncio,
+    // e configurar o PEPPER depois invalidaria todas as contas existentes.
+    throw new Error("PEPPER não configurado em produção.");
+  }
+  return password + (pepper || "");
 }
 
 function getNumberOfRounds() {

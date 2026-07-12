@@ -40,7 +40,10 @@ async function create(userInputValues = {}) {
 // Obrigatórios e limites validados aqui para virarem 400 com mensagem clara,
 // em vez do erro cru do banco (que viraria 503/500).
 function validateRequiredFields(userInputValues) {
-  if (!userInputValues.username || userInputValues.username.trim() === "") {
+  if (
+    typeof userInputValues.username !== "string" ||
+    userInputValues.username.trim() === ""
+  ) {
     throw new ValidationError({
       message: "O username é obrigatório.",
       action: "Informe um username para realizar o cadastro.",
@@ -54,7 +57,10 @@ function validateRequiredFields(userInputValues) {
     });
   }
 
-  if (!userInputValues.email || userInputValues.email.trim() === "") {
+  if (
+    typeof userInputValues.email !== "string" ||
+    userInputValues.email.trim() === ""
+  ) {
     throw new ValidationError({
       message: "O email é obrigatório.",
       action: "Informe um email para realizar o cadastro.",
@@ -71,7 +77,7 @@ function validateRequiredFields(userInputValues) {
     });
   }
 
-  if (!userInputValues.password || userInputValues.password === "") {
+  if (typeof userInputValues.password !== "string" || userInputValues.password === "") {
     throw new ValidationError({
       message: "A senha é obrigatória.",
       action: "Informe uma senha para realizar o cadastro.",
