@@ -144,5 +144,27 @@ describe("PATCH /api/v1/vagas/[id]", () => {
       expect(response.status).toBe(404);
       expect(await response.json()).toEqual(respostaVagaNaoEncontrada);
     });
+
+    test("Com etapa nula explícita", async () => {
+      const { createdVaga, cookie } = await criaUsuarioComVaga({});
+
+      const response = await fetch(
+        `http://localhost:3000/api/v1/vagas/${createdVaga.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Cookie: cookie },
+          body: JSON.stringify({ etapa: null }),
+        },
+      );
+      expect(response.status).toBe(400);
+
+      expect(await response.json()).toEqual({
+        name: "ValidationError",
+        message: "A etapa informada é inválida.",
+        action:
+          "Utilize uma das etapas: interessado, aplicado, em_processo, oferta, encerrado.",
+        status_code: 400,
+      });
+    });
   });
 });
