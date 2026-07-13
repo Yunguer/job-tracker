@@ -144,7 +144,8 @@ function validateCamposOpcionais(vagaInputValues) {
 }
 
 function validateEtapa(etapa) {
-  if (etapa === undefined || etapa === null) return;
+  // undefined = campo não enviado; null explícito é inválido (coluna NOT NULL).
+  if (etapa === undefined) return;
 
   if (!ETAPAS.includes(etapa)) {
     throw new ValidationError({
@@ -234,15 +235,16 @@ async function update(vagaId, userId, vagaInputValues = {}) {
   validateEtapa(vagaInputValues.etapa);
   validateDataAplicacao(vagaInputValues.data_aplicacao);
 
-  // Mesma normalização do create.
-  if (typeof vagaInputValues.empresa === "string") {
-    vagaInputValues.empresa = vagaInputValues.empresa.trim();
+  // Mesma normalização do create — numa cópia, sem mutar o body da requisição.
+  const valoresNormalizados = { ...vagaInputValues };
+  if (typeof valoresNormalizados.empresa === "string") {
+    valoresNormalizados.empresa = valoresNormalizados.empresa.trim();
   }
-  if (typeof vagaInputValues.cargo === "string") {
-    vagaInputValues.cargo = vagaInputValues.cargo.trim();
+  if (typeof valoresNormalizados.cargo === "string") {
+    valoresNormalizados.cargo = valoresNormalizados.cargo.trim();
   }
 
-  const vagaAtualizada = { ...vagaAtual, ...vagaInputValues };
+  const vagaAtualizada = { ...vagaAtual, ...valoresNormalizados };
 
   const results = await database.query({
     text: `
