@@ -44,9 +44,9 @@ describe("GET /api/v1/vagas", () => {
       expect(responseBody).toHaveLength(2);
       expect(responseBody[0].id).toBe(vagaRecente.id);
       expect(responseBody[1].id).toBe(vagaAntiga.id);
-      expect(
-        responseBody.every((vaga) => vaga.user_id === userA.id),
-      ).toBe(true);
+      expect(responseBody.every((vaga) => vaga.user_id === userA.id)).toBe(
+        true,
+      );
     });
 
     test("Sem vagas: lista vazia", async () => {

@@ -16,10 +16,7 @@ const respostaVagaNaoEncontrada = {
 async function criaUsuarioComVaga(vagaObject) {
   const createdUser = await orchestrator.createUser();
   const sessionObject = await orchestrator.createSession(createdUser.id);
-  const createdVaga = await orchestrator.createVaga(
-    createdUser.id,
-    vagaObject,
-  );
+  const createdVaga = await orchestrator.createVaga(createdUser.id, vagaObject);
   return {
     createdVaga,
     cookie: `session_id=${sessionObject.token}`,
