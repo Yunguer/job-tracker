@@ -10,6 +10,11 @@ const ETAPAS = [
   "encerrado",
 ];
 
+// Aceita apenas UUID bem-formado; qualquer outra coisa é o mesmo 404 do
+// inexistente (evita erro cru do Postgres em cast de uuid e não vaza nada).
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Campos de texto opcionais e seus limites no banco (null = sem limite).
 const CAMPOS_OPCIONAIS = {
   descricao: null,
@@ -165,9 +170,144 @@ function validateDataAplicacao(dataAplicacao) {
   }
 }
 
+function vagaNaoEncontrada() {
+  return new NotFoundError({
+    message: "A vaga informada não foi encontrada no sistema.",
+    action: "Verifique o identificador e tente novamente.",
+  });
+}
+
+async function findOneByIdAndUserId(vagaId, userId) {
+  if (typeof vagaId !== "string" || !UUID_REGEX.test(vagaId)) {
+    throw vagaNaoEncontrada();
+  }
+
+  const results = await database.query({
+    text: `
+      SELECT
+        *
+      FROM
+        vagas
+      WHERE
+        id = $1
+        AND user_id = $2
+      LIMIT
+        1
+      ;`,
+    values: [vagaId, userId],
+  });
+
+  if (results.rowCount === 0) {
+    throw vagaNaoEncontrada();
+  }
+
+  return formatVaga(results.rows[0]);
+}
+
+const CAMPOS_ATUALIZAVEIS = [
+  "empresa",
+  "cargo",
+  "descricao",
+  "link",
+  "etapa",
+  "salario",
+  "local_modalidade",
+  "origem",
+  "data_aplicacao",
+];
+
+async function update(vagaId, userId, vagaInputValues = {}) {
+  const vagaAtual = await findOneByIdAndUserId(vagaId, userId);
+
+  const algumCampo = CAMPOS_ATUALIZAVEIS.some(
+    (campo) => vagaInputValues[campo] !== undefined,
+  );
+  if (!algumCampo) {
+    throw new ValidationError({
+      message: "Informe ao menos um campo para atualizar.",
+      action: "Envie os campos que deseja alterar.",
+    });
+  }
+
+  validateEmpresaECargo(vagaInputValues, { obrigatorios: false });
+  validateCamposOpcionais(vagaInputValues);
+  validateEtapa(vagaInputValues.etapa);
+  validateDataAplicacao(vagaInputValues.data_aplicacao);
+
+  // Mesma normalização do create.
+  if (typeof vagaInputValues.empresa === "string") {
+    vagaInputValues.empresa = vagaInputValues.empresa.trim();
+  }
+  if (typeof vagaInputValues.cargo === "string") {
+    vagaInputValues.cargo = vagaInputValues.cargo.trim();
+  }
+
+  const vagaAtualizada = { ...vagaAtual, ...vagaInputValues };
+
+  const results = await database.query({
+    text: `
+      UPDATE
+        vagas
+      SET
+        empresa = $3,
+        cargo = $4,
+        descricao = $5,
+        link = $6,
+        etapa = $7,
+        salario = $8,
+        local_modalidade = $9,
+        origem = $10,
+        data_aplicacao = $11,
+        updated_at = timezone('utc', now())
+      WHERE
+        id = $1
+        AND user_id = $2
+      RETURNING
+        *
+      ;`,
+    values: [
+      vagaId,
+      userId,
+      vagaAtualizada.empresa,
+      vagaAtualizada.cargo,
+      vagaAtualizada.descricao,
+      vagaAtualizada.link,
+      vagaAtualizada.etapa,
+      vagaAtualizada.salario,
+      vagaAtualizada.local_modalidade,
+      vagaAtualizada.origem,
+      vagaAtualizada.data_aplicacao,
+    ],
+  });
+
+  return formatVaga(results.rows[0]);
+}
+
+async function deleteByIdAndUserId(vagaId, userId) {
+  const vagaEncontrada = await findOneByIdAndUserId(vagaId, userId);
+
+  const results = await database.query({
+    text: `
+      DELETE FROM
+        vagas
+      WHERE
+        id = $1
+        AND user_id = $2
+      RETURNING
+        *
+      ;`,
+    values: [vagaEncontrada.id, userId],
+  });
+
+  return formatVaga(results.rows[0]);
+}
+
 const vaga = {
   create,
   findAllByUserId,
+  findOneByIdAndUserId,
+  update,
+  deleteByIdAndUserId,
   ETAPAS,
 };
 
