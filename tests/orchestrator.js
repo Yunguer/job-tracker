@@ -5,6 +5,7 @@ import { faker } from "@faker-js/faker";
 import user from "models/user.js";
 import session from "models/session.js";
 import vaga from "models/vaga.js";
+import evento from "models/evento.js";
 
 // Orquestrador dos testes de integração: espera o servidor subir e prepara o banco.
 
@@ -65,6 +66,13 @@ async function createVaga(userId, vagaObject) {
   });
 }
 
+async function createEvento(vagaId, userId, eventoObject) {
+  return await evento.create(vagaId, userId, {
+    titulo: "Evento de teste",
+    ...eventoObject,
+  });
+}
+
 const orchestrator = {
   waitForAllServices,
   clearDatabase,
@@ -73,6 +81,7 @@ const orchestrator = {
   createSession,
   createAdminUser,
   createVaga,
+  createEvento,
 };
 
 export default orchestrator;

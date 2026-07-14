@@ -1,5 +1,5 @@
 import database from "infra/database.js";
-import { ValidationError, NotFoundError } from "infra/errors.js";
+import { ValidationError, NotFoundError, ServiceError } from "infra/errors.js";
 
 // Colunas fixas do board (macro-status do card).
 const ETAPAS = [
@@ -9,6 +9,15 @@ const ETAPAS = [
   "oferta",
   "encerrado",
 ];
+
+// Nome de exibição de cada etapa, usado no título do evento automático.
+const ETAPAS_LEGIVEIS = {
+  interessado: "Interessado",
+  aplicado: "Aplicado",
+  em_processo: "Em processo",
+  oferta: "Oferta",
+  encerrado: "Encerrado",
+};
 
 // Aceita apenas UUID bem-formado; qualquer outra coisa é o mesmo 404 do
 // inexistente (evita erro cru do Postgres em cast de uuid e não vaza nada).
@@ -245,44 +254,81 @@ async function update(vagaId, userId, vagaInputValues = {}) {
   }
 
   const vagaAtualizada = { ...vagaAtual, ...valoresNormalizados };
+  const etapaMudou = vagaAtualizada.etapa !== vagaAtual.etapa;
 
-  const results = await database.query({
-    text: `
-      UPDATE
-        vagas
-      SET
-        empresa = $3,
-        cargo = $4,
-        descricao = $5,
-        link = $6,
-        etapa = $7,
-        salario = $8,
-        local_modalidade = $9,
-        origem = $10,
-        data_aplicacao = $11,
-        updated_at = timezone('utc', now())
-      WHERE
-        id = $1
-        AND user_id = $2
-      RETURNING
-        *
-      ;`,
-    values: [
-      vagaId,
-      userId,
-      vagaAtualizada.empresa,
-      vagaAtualizada.cargo,
-      vagaAtualizada.descricao,
-      vagaAtualizada.link,
-      vagaAtualizada.etapa,
-      vagaAtualizada.salario,
-      vagaAtualizada.local_modalidade,
-      vagaAtualizada.origem,
-      vagaAtualizada.data_aplicacao,
-    ],
-  });
+  // UPDATE da vaga + INSERT do evento automático precisam ser atômicos: um
+  // client dedicado segura a transação (database.query abre um por consulta).
+  let dbClient;
+  try {
+    dbClient = await database.getNewClient();
+    await dbClient.query("BEGIN;");
 
-  return formatVaga(results.rows[0]);
+    const results = await dbClient.query({
+      text: `
+        UPDATE
+          vagas
+        SET
+          empresa = $3,
+          cargo = $4,
+          descricao = $5,
+          link = $6,
+          etapa = $7,
+          salario = $8,
+          local_modalidade = $9,
+          origem = $10,
+          data_aplicacao = $11,
+          updated_at = timezone('utc', now())
+        WHERE
+          id = $1
+          AND user_id = $2
+        RETURNING
+          *
+        ;`,
+      values: [
+        vagaId,
+        userId,
+        vagaAtualizada.empresa,
+        vagaAtualizada.cargo,
+        vagaAtualizada.descricao,
+        vagaAtualizada.link,
+        vagaAtualizada.etapa,
+        vagaAtualizada.salario,
+        vagaAtualizada.local_modalidade,
+        vagaAtualizada.origem,
+        vagaAtualizada.data_aplicacao,
+      ],
+    });
+
+    if (etapaMudou) {
+      await dbClient.query({
+        text: `
+          INSERT INTO
+            eventos (vaga_id, titulo, automatico)
+          VALUES
+            ($1, $2, true)
+          ;`,
+        values: [
+          vagaId,
+          `Movido para ${ETAPAS_LEGIVEIS[vagaAtualizada.etapa]}`,
+        ],
+      });
+    }
+
+    await dbClient.query("COMMIT;");
+    return formatVaga(results.rows[0]);
+  } catch (error) {
+    try {
+      await dbClient?.query("ROLLBACK;");
+    } catch {
+      // Conexão possivelmente perdida; o erro original é o que importa.
+    }
+    throw new ServiceError({
+      message: "Erro ao conectar ou consultar o banco de dados.",
+      cause: error,
+    });
+  } finally {
+    await dbClient?.end();
+  }
 }
 
 async function deleteByIdAndUserId(vagaId, userId) {
