@@ -166,5 +166,72 @@ describe("PATCH /api/v1/vagas/[id]", () => {
         status_code: 400,
       });
     });
+
+    test("Mudança de etapa gera evento automático", async () => {
+      const { createdVaga, cookie } = await criaUsuarioComVaga({});
+
+      const response = await fetch(
+        `http://localhost:3000/api/v1/vagas/${createdVaga.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Cookie: cookie },
+          body: JSON.stringify({ etapa: "em_processo" }),
+        },
+      );
+      expect(response.status).toBe(200);
+
+      const eventosResponse = await fetch(
+        `http://localhost:3000/api/v1/vagas/${createdVaga.id}/eventos`,
+        { headers: { Cookie: cookie } },
+      );
+      expect(eventosResponse.status).toBe(200);
+
+      const eventos = await eventosResponse.json();
+      expect(eventos).toHaveLength(1);
+      expect(eventos[0].titulo).toBe("Movido para Em processo");
+      expect(eventos[0].automatico).toBe(true);
+      expect(eventos[0].vaga_id).toBe(createdVaga.id);
+      expect(eventos[0].nota).toBeNull();
+    });
+
+    test("Atualização sem tocar a etapa não gera evento", async () => {
+      const { createdVaga, cookie } = await criaUsuarioComVaga({});
+
+      const response = await fetch(
+        `http://localhost:3000/api/v1/vagas/${createdVaga.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Cookie: cookie },
+          body: JSON.stringify({ empresa: "Sem Movimento SA" }),
+        },
+      );
+      expect(response.status).toBe(200);
+
+      const eventosResponse = await fetch(
+        `http://localhost:3000/api/v1/vagas/${createdVaga.id}/eventos`,
+        { headers: { Cookie: cookie } },
+      );
+      expect(await eventosResponse.json()).toEqual([]);
+    });
+
+    test("Enviar a mesma etapa não gera evento", async () => {
+      const { createdVaga, cookie } = await criaUsuarioComVaga({});
+
+      const response = await fetch(
+        `http://localhost:3000/api/v1/vagas/${createdVaga.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Cookie: cookie },
+          body: JSON.stringify({ etapa: createdVaga.etapa }),
+        },
+      );
+      expect(response.status).toBe(200);
+
+      const eventosResponse = await fetch(
+        `http://localhost:3000/api/v1/vagas/${createdVaga.id}/eventos`,
+        { headers: { Cookie: cookie } },
+      );
+      expect(await eventosResponse.json()).toEqual([]);
+    });
   });
 });
