@@ -47,8 +47,7 @@ describe("GET /api/v1/vagas/[id]/eventos", () => {
     });
 
     test("Lista ordenada por data_evento e criação, mais recente primeiro", async () => {
-      const { createdUser, createdVaga, cookie } =
-        await criaUsuarioComVaga();
+      const { createdUser, createdVaga, cookie } = await criaUsuarioComVaga();
 
       const antigo = await orchestrator.createEvento(
         createdVaga.id,
@@ -109,8 +108,7 @@ describe("GET /api/v1/vagas/[id]/eventos", () => {
     });
 
     test("Não vaza eventos de outra vaga do mesmo usuário", async () => {
-      const { createdUser, createdVaga, cookie } =
-        await criaUsuarioComVaga();
+      const { createdUser, createdVaga, cookie } = await criaUsuarioComVaga();
       const outraVaga = await orchestrator.createVaga(createdUser.id);
       await orchestrator.createEvento(outraVaga.id, createdUser.id, {
         titulo: "Evento da outra vaga",

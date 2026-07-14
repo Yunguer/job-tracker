@@ -30,6 +30,28 @@ async function create(vagaId, userId, eventoInputValues = {}) {
   return formatEvento(results.rows[0]);
 }
 
+async function findAllByVagaIdAndUserId(vagaId, userId) {
+  // Reusa o 404 idêntico do model vaga p/ alheia/inexistente/id malformado.
+  await vaga.findOneByIdAndUserId(vagaId, userId);
+
+  const results = await database.query({
+    text: `
+      SELECT
+        *
+      FROM
+        eventos
+      WHERE
+        vaga_id = $1
+      ORDER BY
+        data_evento DESC,
+        created_at DESC
+      ;`,
+    values: [vagaId],
+  });
+
+  return results.rows.map(formatEvento);
+}
+
 function validateTitulo(titulo) {
   if (typeof titulo !== "string" || titulo.trim() === "") {
     throw new ValidationError({
@@ -98,6 +120,7 @@ function dataLocalDeHoje() {
 
 const evento = {
   create,
+  findAllByVagaIdAndUserId,
 };
 
 export default evento;
