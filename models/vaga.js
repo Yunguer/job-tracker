@@ -1,23 +1,6 @@
 import database from "infra/database.js";
 import { ValidationError, NotFoundError, ServiceError } from "infra/errors.js";
-
-// Colunas fixas do board (macro-status do card).
-const ETAPAS = [
-  "interessado",
-  "aplicado",
-  "em_processo",
-  "oferta",
-  "encerrado",
-];
-
-// Nome de exibição de cada etapa, usado no título do evento automático.
-const ETAPAS_LEGIVEIS = {
-  interessado: "Interessado",
-  aplicado: "Aplicado",
-  em_processo: "Em processo",
-  oferta: "Oferta",
-  encerrado: "Encerrado",
-};
+import { ETAPAS, ETAPAS_LEGIVEIS } from "lib/etapas.js";
 
 // Aceita apenas UUID bem-formado; qualquer outra coisa é o mesmo 404 do
 // inexistente (evita erro cru do Postgres em cast de uuid e não vaza nada).
