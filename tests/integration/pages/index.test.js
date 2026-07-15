@@ -6,6 +6,15 @@ beforeAll(async () => {
   await orchestrator.runPendingMigrations();
 });
 
+function dataLocalISO(diasAtras) {
+  const data = new Date();
+  data.setDate(data.getDate() - diasAtras);
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
 describe("GET /", () => {
   describe("Visitante anônimo", () => {
     test("é redirecionado para o login", async () => {
@@ -59,6 +68,75 @@ describe("GET /", () => {
 
       const html = await response.text();
       expect(html).toContain("Nenhuma vaga");
+    });
+  });
+
+  describe("Usuário autenticado com vagas", () => {
+    test("vê os cards das suas vagas no board", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "Acme",
+        cargo: "Dev Backend",
+        etapa: "aplicado",
+      });
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "Globex",
+        cargo: "Dev Frontend",
+      });
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      expect(response.status).toBe(200);
+
+      const html = await response.text();
+      expect(html).toContain("Acme");
+      expect(html).toContain("Dev Backend");
+      expect(html).toContain("Globex");
+      expect(html).toContain("Dev Frontend");
+    });
+
+    test("não vê vagas de outros usuários", async () => {
+      const outroUser = await orchestrator.createUser();
+      await orchestrator.createVaga(outroUser.id, {
+        empresa: "EmpresaAlheia",
+        cargo: "Cargo Alheio",
+      });
+
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).not.toContain("EmpresaAlheia");
+    });
+
+    test("vê o badge de dias desde a aplicação", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "HojeCorp",
+        cargo: "Dev",
+        data_aplicacao: dataLocalISO(0),
+      });
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "TresDiasCorp",
+        cargo: "Dev",
+        data_aplicacao: dataLocalISO(3),
+      });
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain("Aplicada hoje");
+      expect(html).toContain("Aplicada há 3 dias");
     });
   });
 });
