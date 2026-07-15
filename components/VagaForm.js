@@ -1,0 +1,117 @@
+import { useEffect, useState } from "react";
+import fetcher from "lib/fetcher.js";
+import { Campo } from "components/FormularioAuth.js";
+
+// Modal de nova vaga: só o essencial para criar o card — os demais campos
+// são editados na página de detalhe (Marco 9).
+export default function VagaForm({ aoFechar, aoCriar }) {
+  const [empresa, setEmpresa] = useState("");
+  const [cargo, setCargo] = useState("");
+  const [link, setLink] = useState("");
+  const [dataAplicacao, setDataAplicacao] = useState("");
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  // Esc fecha o modal (clique no fundo também, via onMouseDown abaixo).
+  useEffect(() => {
+    function aoTeclar(evento) {
+      if (evento.key === "Escape") aoFechar();
+    }
+    document.addEventListener("keydown", aoTeclar);
+    return () => document.removeEventListener("keydown", aoTeclar);
+  }, [aoFechar]);
+
+  async function onSubmit(event) {
+    event.preventDefault();
+    setErro("");
+    setEnviando(true);
+
+    try {
+      await fetcher("/api/v1/vagas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          empresa,
+          cargo,
+          link: link || null,
+          data_aplicacao: dataAplicacao || null,
+        }),
+      });
+      await aoCriar();
+      aoFechar();
+    } catch (e) {
+      setErro(e.body?.message || "Não foi possível criar a vaga.");
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) aoFechar();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-nova-vaga"
+        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+      >
+        <h2 id="titulo-nova-vaga" className="text-lg font-bold">
+          Nova vaga
+        </h2>
+        <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-4">
+          <Campo
+            id="empresa"
+            rotulo="Empresa"
+            type="text"
+            value={empresa}
+            onChange={setEmpresa}
+          />
+          <Campo
+            id="cargo"
+            rotulo="Cargo"
+            type="text"
+            value={cargo}
+            onChange={setCargo}
+          />
+          <Campo
+            id="link"
+            rotulo="Link da vaga (opcional)"
+            type="url"
+            value={link}
+            onChange={setLink}
+            required={false}
+          />
+          <Campo
+            id="data_aplicacao"
+            rotulo="Data da aplicação (opcional)"
+            type="date"
+            value={dataAplicacao}
+            onChange={setDataAplicacao}
+            required={false}
+          />
+          {erro ? <p className="text-sm text-red-600">{erro}</p> : null}
+          <div className="mt-2 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={aoFechar}
+              disabled={enviando}
+              className="rounded-lg px-4 py-2 text-sm text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={enviando}
+              className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+            >
+              {enviando ? "Criando…" : "Criar vaga"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

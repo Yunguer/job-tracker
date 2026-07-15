@@ -1,7 +1,9 @@
+import { useState } from "react";
 import Head from "next/head";
 import useSWR from "swr";
 import Cabecalho from "components/Cabecalho.js";
 import Coluna from "components/Coluna.js";
+import VagaForm from "components/VagaForm.js";
 import { ETAPAS, ETAPAS_LEGIVEIS } from "lib/etapas.js";
 import { redirecionaSeAnonimo } from "lib/autenticacao-ssr.js";
 import fetcher from "lib/fetcher.js";
@@ -26,9 +28,25 @@ export async function getServerSideProps(context) {
 }
 
 export default function Board({ usuario, vagasIniciais }) {
-  const { data: vagas } = useSWR("/api/v1/vagas", fetcher, {
+  const { data: vagas, mutate } = useSWR("/api/v1/vagas", fetcher, {
     fallbackData: vagasIniciais,
   });
+  const [formAberto, setFormAberto] = useState(false);
+  const [erro, setErro] = useState("");
+
+  async function moverVaga(vagaAlvo, novaEtapa) {
+    setErro("");
+    try {
+      await fetcher(`/api/v1/vagas/${vagaAlvo.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ etapa: novaEtapa }),
+      });
+      await mutate();
+    } catch (e) {
+      setErro(e.body?.message || "Não foi possível mover a vaga.");
+    }
+  }
 
   return (
     <>
@@ -36,17 +54,22 @@ export default function Board({ usuario, vagasIniciais }) {
         <title>Board · Job Tracker</title>
       </Head>
       <div className="flex min-h-screen flex-col">
-        <Cabecalho usuario={usuario} />
+        <Cabecalho usuario={usuario} onNovaVaga={() => setFormAberto(true)} />
+        {erro ? <p className="px-6 pb-2 text-sm text-red-600">{erro}</p> : null}
         <main className="flex flex-1 items-start gap-4 overflow-x-auto px-6 pb-6">
           {ETAPAS.map((etapa) => (
             <Coluna
               key={etapa}
               titulo={ETAPAS_LEGIVEIS[etapa]}
               vagas={vagas.filter((umaVaga) => umaVaga.etapa === etapa)}
+              onMover={moverVaga}
             />
           ))}
         </main>
       </div>
+      {formAberto ? (
+        <VagaForm aoFechar={() => setFormAberto(false)} aoCriar={mutate} />
+      ) : null}
     </>
   );
 }

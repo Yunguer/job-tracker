@@ -41,7 +41,15 @@ export function FormularioAuth({
   );
 }
 
-export function Campo({ id, rotulo, type, value, onChange, autoComplete }) {
+export function Campo({
+  id,
+  rotulo,
+  type,
+  value,
+  onChange,
+  autoComplete,
+  required = true,
+}) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium text-slate-600">
@@ -53,7 +61,7 @@ export function Campo({ id, rotulo, type, value, onChange, autoComplete }) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
-        required
+        required={required}
         className="rounded-lg border border-slate-300 bg-white p-3 outline-none transition-colors focus:border-blue-600"
       />
     </div>
