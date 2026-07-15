@@ -138,5 +138,33 @@ describe("GET /", () => {
       expect(html).toContain("Aplicada hoje");
       expect(html).toContain("Aplicada há 3 dias");
     });
+
+    test("vê o botão de nova vaga no cabeçalho", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain("Nova vaga");
+    });
+
+    test("vê o menu de mover etapa em cada card", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "MenuCorp",
+        cargo: "Dev",
+      });
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain('aria-haspopup="menu"');
+    });
   });
 });
