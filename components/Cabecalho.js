@@ -1,6 +1,8 @@
+import Link from "next/link";
 import fetcher from "lib/fetcher.js";
 
-// Cabeçalho do board: marca, ação primária (nova vaga), usuário e sair.
+// Cabeçalho das páginas logadas: marca (link p/ o board), ação primária
+// opcional (nova vaga, só no board), usuário e sair.
 export default function Cabecalho({ usuario, onNovaVaga }) {
   async function sair() {
     try {
@@ -13,15 +15,19 @@ export default function Cabecalho({ usuario, onNovaVaga }) {
 
   return (
     <header className="flex items-center justify-between px-6 py-4">
-      <h1 className="text-lg font-bold">Job Tracker</h1>
+      <Link href="/" className="text-lg font-bold">
+        Job Tracker
+      </Link>
       <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={onNovaVaga}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
-        >
-          + Nova vaga
-        </button>
+        {onNovaVaga ? (
+          <button
+            type="button"
+            onClick={onNovaVaga}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+          >
+            + Nova vaga
+          </button>
+        ) : null}
         <span className="text-sm text-slate-600">{usuario.username}</span>
         <button
           type="button"
