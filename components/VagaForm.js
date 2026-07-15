@@ -37,12 +37,14 @@ export default function VagaForm({ aoFechar, aoCriar }) {
           data_aplicacao: dataAplicacao || null,
         }),
       });
-      await aoCriar();
-      aoFechar();
     } catch (e) {
       setErro(e.body?.message || "Não foi possível criar a vaga.");
       setEnviando(false);
+      return;
     }
+    // Vaga criada: falha na revalidação não pode reabrir como erro do form.
+    await aoCriar().catch(() => {});
+    aoFechar();
   }
 
   return (

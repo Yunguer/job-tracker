@@ -42,10 +42,13 @@ export default function Board({ usuario, vagasIniciais }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ etapa: novaEtapa }),
       });
-      await mutate();
     } catch (e) {
       setErro(e.body?.message || "Não foi possível mover a vaga.");
+      return;
     }
+    // PATCH aplicado: falha na revalidação não pode virar erro da ação —
+    // o board apenas fica desatualizado até a próxima revalidação.
+    await mutate().catch(() => {});
   }
 
   return (
