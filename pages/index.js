@@ -3,6 +3,7 @@ import Head from "next/head";
 import useSWR from "swr";
 import Cabecalho from "components/Cabecalho.js";
 import Coluna from "components/Coluna.js";
+import VagaCard from "components/VagaCard.js";
 import VagaForm from "components/VagaForm.js";
 import { ETAPAS, ETAPAS_LEGIVEIS } from "lib/etapas.js";
 import { redirecionaSeAnonimo } from "lib/autenticacao-ssr.js";
@@ -33,6 +34,7 @@ export default function Board({ usuario, vagasIniciais }) {
   });
   const [formAberto, setFormAberto] = useState(false);
   const [erro, setErro] = useState("");
+  const [etapaAtiva, setEtapaAtiva] = useState(ETAPAS[0]);
 
   const vagasPorEtapa = Object.fromEntries(
     ETAPAS.map((etapa) => [
@@ -65,8 +67,10 @@ export default function Board({ usuario, vagasIniciais }) {
       </Head>
       <div className="flex min-h-screen flex-col">
         <Cabecalho usuario={usuario} onNovaVaga={() => setFormAberto(true)} />
-        {erro ? <p className="px-8 pt-3 text-sm text-perigo">{erro}</p> : null}
-        <main className="flex-1 overflow-x-auto px-8 pb-8 pt-6">
+        {erro ? (
+          <p className="px-4 pt-3 text-sm text-perigo lg:px-8">{erro}</p>
+        ) : null}
+        <main className="hidden flex-1 overflow-x-auto px-8 pb-8 pt-6 lg:block">
           <div className="mx-auto grid w-fit grid-cols-[repeat(5,minmax(280px,420px))] gap-4">
             {ETAPAS.map((etapa, indice) => (
               <div
@@ -82,6 +86,57 @@ export default function Board({ usuario, vagasIniciais }) {
                 />
               </div>
             ))}
+          </div>
+        </main>
+        <main className="flex-1 lg:hidden">
+          <div
+            role="tablist"
+            aria-label="Etapas"
+            className="flex gap-1 overflow-x-auto border-b border-borda px-2"
+          >
+            {ETAPAS.map((etapa) => {
+              const ativa = etapa === etapaAtiva;
+              return (
+                <button
+                  key={etapa}
+                  type="button"
+                  role="tab"
+                  aria-selected={ativa}
+                  onClick={() => setEtapaAtiva(etapa)}
+                  className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm transition-colors ${
+                    ativa
+                      ? "font-semibold text-principal"
+                      : "border-transparent text-suave"
+                  }`}
+                  style={
+                    ativa
+                      ? { borderBottomColor: `var(--etapa-${etapa})` }
+                      : undefined
+                  }
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: `var(--etapa-${etapa})` }}
+                  />
+                  {ETAPAS_LEGIVEIS[etapa]}
+                  <span className="dado text-xs">
+                    {vagasPorEtapa[etapa].length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-col gap-2 p-4">
+            {vagasPorEtapa[etapaAtiva].length === 0 ? (
+              <p className="rounded-lg border border-dashed border-borda px-3 py-6 text-center text-sm text-suave">
+                {`Nada em ${ETAPAS_LEGIVEIS[etapaAtiva]} ainda.`}
+              </p>
+            ) : (
+              vagasPorEtapa[etapaAtiva].map((umaVaga) => (
+                <VagaCard key={umaVaga.id} vaga={umaVaga} onMover={moverVaga} />
+              ))
+            )}
           </div>
         </main>
       </div>

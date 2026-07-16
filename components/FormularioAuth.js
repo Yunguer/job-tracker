@@ -52,7 +52,7 @@ export function Campo({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-600">
+      <label htmlFor={id} className="text-sm font-medium text-suave">
         {rotulo}
       </label>
       <input
@@ -62,7 +62,7 @@ export function Campo({
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
         required={required}
-        className="rounded-lg border border-slate-300 bg-white p-3 outline-none transition-colors focus:border-blue-600"
+        className="rounded-lg border border-borda bg-superficie p-3 outline-none transition-colors focus:border-acento"
       />
     </div>
   );
