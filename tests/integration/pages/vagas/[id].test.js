@@ -83,4 +83,74 @@ describe("GET /vagas/[id]", () => {
       expect(html).toContain("Salvar");
     });
   });
+
+  describe("Linha do tempo", () => {
+    test("sem eventos, vê o estado vazio", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id);
+
+      const response = await fetch(
+        `http://localhost:3000/vagas/${vagaCriada.id}`,
+        {
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      const html = await response.text();
+      expect(html).toContain("Linha do tempo");
+      expect(html).toContain("Nenhum evento ainda.");
+      expect(html).toContain("Novo evento");
+    });
+
+    test("vê o evento manual com título e nota", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id);
+      await orchestrator.createEvento(vagaCriada.id, createdUser.id, {
+        titulo: "Call com RH",
+        nota: "Retorno prometido em uma semana.",
+      });
+
+      const response = await fetch(
+        `http://localhost:3000/vagas/${vagaCriada.id}`,
+        {
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      const html = await response.text();
+      expect(html).toContain("Call com RH");
+      expect(html).toContain("Retorno prometido em uma semana.");
+    });
+
+    test("vê o evento automático depois de mudar a etapa", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id);
+
+      const patchResponse = await fetch(
+        `http://localhost:3000/api/v1/vagas/${vagaCriada.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: `session_id=${sessionObject.token}`,
+          },
+          body: JSON.stringify({ etapa: "aplicado" }),
+        },
+      );
+      expect(patchResponse.status).toBe(200);
+
+      const response = await fetch(
+        `http://localhost:3000/vagas/${vagaCriada.id}`,
+        {
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      const html = await response.text();
+      expect(html).toContain("Movido para Aplicado");
+    });
+  });
 });
