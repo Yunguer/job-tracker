@@ -34,6 +34,13 @@ export default function Board({ usuario, vagasIniciais }) {
   const [formAberto, setFormAberto] = useState(false);
   const [erro, setErro] = useState("");
 
+  const vagasPorEtapa = Object.fromEntries(
+    ETAPAS.map((etapa) => [
+      etapa,
+      vagas.filter((umaVaga) => umaVaga.etapa === etapa),
+    ]),
+  );
+
   async function moverVaga(vagaAlvo, novaEtapa) {
     setErro("");
     try {
@@ -58,16 +65,24 @@ export default function Board({ usuario, vagasIniciais }) {
       </Head>
       <div className="flex min-h-screen flex-col">
         <Cabecalho usuario={usuario} onNovaVaga={() => setFormAberto(true)} />
-        {erro ? <p className="px-6 pb-2 text-sm text-red-600">{erro}</p> : null}
-        <main className="flex flex-1 items-start gap-4 overflow-x-auto px-6 pb-6">
-          {ETAPAS.map((etapa) => (
-            <Coluna
-              key={etapa}
-              titulo={ETAPAS_LEGIVEIS[etapa]}
-              vagas={vagas.filter((umaVaga) => umaVaga.etapa === etapa)}
-              onMover={moverVaga}
-            />
-          ))}
+        {erro ? <p className="px-8 pt-3 text-sm text-perigo">{erro}</p> : null}
+        <main className="flex-1 overflow-x-auto px-8 pb-8 pt-6">
+          <div className="mx-auto grid w-fit grid-cols-[repeat(5,minmax(280px,420px))] gap-4">
+            {ETAPAS.map((etapa, indice) => (
+              <div
+                key={etapa}
+                className="anima-entrada"
+                style={{ animationDelay: `${indice * 40}ms` }}
+              >
+                <Coluna
+                  etapa={etapa}
+                  titulo={ETAPAS_LEGIVEIS[etapa]}
+                  vagas={vagasPorEtapa[etapa]}
+                  onMover={moverVaga}
+                />
+              </div>
+            ))}
+          </div>
         </main>
       </div>
       {formAberto ? (
