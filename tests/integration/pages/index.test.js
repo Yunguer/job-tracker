@@ -82,6 +82,19 @@ describe("GET /", () => {
       expect(html).toContain('aria-label="Alternar tema"');
       expect(html).toContain('localStorage.getItem("tema")');
     });
+
+    test("vê a barra de abas de etapa para telas pequenas", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain('role="tablist"');
+      expect(html).toContain('aria-selected="true"');
+    });
   });
 
   describe("Usuário autenticado com vagas", () => {
