@@ -153,4 +153,22 @@ describe("GET /vagas/[id]", () => {
       expect(html).toContain("Movido para Aplicado");
     });
   });
+
+  describe("Ações da vaga", () => {
+    test("vê o botão de excluir vaga", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id);
+
+      const response = await fetch(
+        `http://localhost:3000/vagas/${vagaCriada.id}`,
+        {
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      const html = await response.text();
+      expect(html).toContain("Excluir vaga");
+    });
+  });
 });

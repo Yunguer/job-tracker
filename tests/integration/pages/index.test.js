@@ -166,5 +166,21 @@ describe("GET /", () => {
       const html = await response.text();
       expect(html).toContain('aria-haspopup="menu"');
     });
+
+    test("cada card linka para a página de detalhe", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id, {
+        empresa: "LinkCorp",
+        cargo: "Dev",
+      });
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain(`href="/vagas/${vagaCriada.id}"`);
+    });
   });
 });
