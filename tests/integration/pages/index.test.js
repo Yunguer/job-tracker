@@ -67,7 +67,7 @@ describe("GET /", () => {
       });
 
       const html = await response.text();
-      expect(html).toContain("Nenhuma vaga");
+      expect(html).toContain("Nada em Interessado ainda.");
     });
 
     test("vê o toggle de tema e o script anti-flash", async () => {
@@ -194,6 +194,23 @@ describe("GET /", () => {
 
       const html = await response.text();
       expect(html).toContain(`href="/vagas/${vagaCriada.id}"`);
+    });
+
+    test("cada card carrega a lombada na cor da etapa", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "LombadaCorp",
+        cargo: "Dev",
+        etapa: "aplicado",
+      });
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain("border-left-color:var(--etapa-aplicado)");
     });
   });
 });
