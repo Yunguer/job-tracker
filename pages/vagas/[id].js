@@ -1,9 +1,12 @@
 import Head from "next/head";
+import { useState } from "react";
+import { useRouter } from "next/router";
 import useSWR from "swr";
 import Cabecalho from "components/Cabecalho.js";
 import VagaEdicaoForm from "components/VagaEdicaoForm.js";
 import Timeline from "components/Timeline.js";
 import EventoForm from "components/EventoForm.js";
+import ModalConfirmacao from "components/ModalConfirmacao.js";
 import { redirecionaSeAnonimo } from "lib/autenticacao-ssr.js";
 import fetcher from "lib/fetcher.js";
 import vaga from "models/vaga.js";
@@ -51,6 +54,27 @@ export default function DetalheVaga({ usuario, vagaInicial, eventosIniciais }) {
     { fallbackData: eventosIniciais },
   );
 
+  const router = useRouter();
+  const [modalExcluir, setModalExcluir] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+  const [erroExcluir, setErroExcluir] = useState("");
+
+  async function excluirVaga() {
+    setErroExcluir("");
+    setExcluindo(true);
+
+    try {
+      await fetcher(`/api/v1/vagas/${vagaInicial.id}`, { method: "DELETE" });
+    } catch (e) {
+      setExcluindo(false);
+      setModalExcluir(false);
+      setErroExcluir(e.body?.message || "Não foi possível excluir a vaga.");
+      return;
+    }
+
+    router.push("/");
+  }
+
   return (
     <>
       <Head>
@@ -59,8 +83,24 @@ export default function DetalheVaga({ usuario, vagaInicial, eventosIniciais }) {
       <div className="flex min-h-screen flex-col">
         <Cabecalho usuario={usuario} />
         <main className="mx-auto w-full max-w-5xl px-6 pb-10">
-          <h2 className="text-2xl font-bold">{vagaInicial.cargo}</h2>
-          <p className="mt-1 text-sm text-slate-600">{vagaInicial.empresa}</p>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold">{vagaInicial.cargo}</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                {vagaInicial.empresa}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setModalExcluir(true)}
+              className="shrink-0 text-sm text-red-600 transition-colors hover:text-red-700"
+            >
+              Excluir vaga
+            </button>
+          </div>
+          {erroExcluir ? (
+            <p className="mt-2 text-sm text-red-600">{erroExcluir}</p>
+          ) : null}
           <div className="mt-8 grid items-start gap-10 lg:grid-cols-[3fr,2fr]">
             <section>
               <VagaEdicaoForm
@@ -81,6 +121,16 @@ export default function DetalheVaga({ usuario, vagaInicial, eventosIniciais }) {
           </div>
         </main>
       </div>
+      {modalExcluir ? (
+        <ModalConfirmacao
+          titulo="Excluir vaga"
+          mensagem={`Isso apaga a vaga "${vagaInicial.cargo} — ${vagaInicial.empresa}" e toda a sua linha do tempo, sem volta.`}
+          textoConfirmar="Excluir definitivamente"
+          confirmando={excluindo}
+          aoConfirmar={excluirVaga}
+          aoFechar={() => setModalExcluir(false)}
+        />
+      ) : null}
     </>
   );
 }
