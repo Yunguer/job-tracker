@@ -69,6 +69,19 @@ describe("GET /", () => {
       const html = await response.text();
       expect(html).toContain("Nenhuma vaga");
     });
+
+    test("vê o toggle de tema e o script anti-flash", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain('aria-label="Alternar tema"');
+      expect(html).toContain('localStorage.getItem("tema")');
+    });
   });
 
   describe("Usuário autenticado com vagas", () => {
