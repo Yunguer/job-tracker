@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import fetcher from "lib/fetcher.js";
 import { Campo } from "components/FormularioAuth.js";
+import useEscapeKey from "lib/useEscapeKey.js";
 
 // Modal de nova vaga: só o essencial para criar o card — os demais campos
 // são editados na página de detalhe (Marco 9).
@@ -13,13 +14,7 @@ export default function VagaForm({ aoFechar, aoCriar }) {
   const [enviando, setEnviando] = useState(false);
 
   // Esc fecha o modal (clique no fundo também, via onMouseDown abaixo).
-  useEffect(() => {
-    function aoTeclar(evento) {
-      if (evento.key === "Escape") aoFechar();
-    }
-    document.addEventListener("keydown", aoTeclar);
-    return () => document.removeEventListener("keydown", aoTeclar);
-  }, [aoFechar]);
+  useEscapeKey(aoFechar);
 
   async function onSubmit(event) {
     event.preventDefault();
