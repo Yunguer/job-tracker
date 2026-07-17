@@ -34,7 +34,7 @@ export default function ModalConfirmacao({
             type="button"
             onClick={aoFechar}
             disabled={confirmando}
-            className="rounded-lg px-4 py-2 text-sm text-suave transition-colors hover:bg-superficie-2 hover:text-principal disabled:opacity-50"
+            className="rounded-lg px-4 py-2 text-sm text-suave transition-colors hover:bg-superficie-2 hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -42,7 +42,7 @@ export default function ModalConfirmacao({
             type="button"
             onClick={aoConfirmar}
             disabled={confirmando}
-            className="rounded-lg bg-perigo px-5 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+            className="rounded-lg bg-perigo px-5 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-perigo focus-visible:ring-offset-2 focus-visible:ring-offset-superficie disabled:opacity-50"
           >
             {confirmando ? "Excluindo…" : textoConfirmar}
           </button>

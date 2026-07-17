@@ -46,6 +46,17 @@
   body {
     @apply bg-fundo text-principal antialiased;
   }
+
+  /* Troca de tema suave: toda mudança de cor anima 150ms (utilities de
+     transição por elemento prevalecem; o kill de reduced-motion zera). */
+  *,
+  ::before,
+  ::after {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
 }
 
 @layer utilities {

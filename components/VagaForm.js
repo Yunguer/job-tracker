@@ -95,7 +95,7 @@ export default function VagaForm({ aoFechar, aoCriar }) {
               type="button"
               onClick={aoFechar}
               disabled={enviando}
-              className="rounded-lg px-4 py-2 text-sm text-suave transition-colors hover:bg-superficie-2 hover:text-principal disabled:opacity-50"
+              className="rounded-lg px-4 py-2 text-sm text-suave transition-colors hover:bg-superficie-2 hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento disabled:opacity-50"
             >
               Cancelar
             </button>

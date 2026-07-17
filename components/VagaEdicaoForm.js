@@ -155,7 +155,7 @@ export default function VagaEdicaoForm({ vagaInicial, aoSalvar }) {
         <button
           type="submit"
           disabled={estado === "salvando"}
-          className="rounded-lg bg-acento px-5 py-3 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+          className="rounded-lg bg-acento px-5 py-3 text-sm font-medium text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2 focus-visible:ring-offset-superficie disabled:opacity-50"
         >
           {estado === "salvando" ? "Salvando…" : "Salvar"}
         </button>

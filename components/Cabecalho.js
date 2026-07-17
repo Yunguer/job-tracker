@@ -53,7 +53,7 @@ export default function Cabecalho({ usuario, onNovaVaga }) {
           <button
             type="button"
             onClick={sair}
-            className="text-sm text-suave transition-colors hover:text-principal"
+            className="rounded-md text-sm text-suave transition-colors hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento"
           >
             Sair
           </button>
