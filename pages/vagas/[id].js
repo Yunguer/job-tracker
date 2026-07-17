@@ -133,7 +133,7 @@ export default function DetalheVaga({ usuario, vagaInicial, eventosIniciais }) {
                 Linha do tempo
               </h3>
               <div className="mt-4">
-                <Timeline eventos={eventos} />
+                <Timeline eventos={eventos} aoMudar={mutateEventos} />
               </div>
               <div className="mt-6">
                 <EventoForm vagaId={vagaInicial.id} aoCriar={mutateEventos} />
