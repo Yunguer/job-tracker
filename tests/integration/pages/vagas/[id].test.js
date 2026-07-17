@@ -99,8 +99,8 @@ describe("GET /vagas/[id]", () => {
 
       const html = await response.text();
       expect(html).toContain("Linha do tempo");
-      expect(html).toContain("Nenhum evento ainda.");
-      expect(html).toContain("Novo evento");
+      expect(html).toContain("A linha do tempo está vazia.");
+      expect(html).toContain("Adicionar evento");
     });
 
     test("vê o evento manual com título e nota", async () => {
@@ -152,6 +152,35 @@ describe("GET /vagas/[id]", () => {
       const html = await response.text();
       expect(html).toContain("Movido para Aplicado");
     });
+
+    test("o evento automático aparece como linha discreta com data", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id);
+
+      const patchResponse = await fetch(
+        `http://localhost:3000/api/v1/vagas/${vagaCriada.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: `session_id=${sessionObject.token}`,
+          },
+          body: JSON.stringify({ etapa: "aplicado" }),
+        },
+      );
+      expect(patchResponse.status).toBe(200);
+
+      const response = await fetch(
+        `http://localhost:3000/vagas/${vagaCriada.id}`,
+        {
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      const html = await response.text();
+      expect(html).toContain("· Movido para Aplicado");
+    });
   });
 
   describe("Ações da vaga", () => {
@@ -169,6 +198,29 @@ describe("GET /vagas/[id]", () => {
 
       const html = await response.text();
       expect(html).toContain("Excluir vaga");
+    });
+  });
+
+  describe("Trilho de etapas", () => {
+    test("mostra a etapa atual da vaga", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id, {
+        empresa: "TrilhoCorp",
+        cargo: "Dev",
+        etapa: "em_processo",
+      });
+
+      const response = await fetch(
+        `http://localhost:3000/vagas/${vagaCriada.id}`,
+        {
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      const html = await response.text();
+      expect(html).toContain('aria-label="Etapa atual: Em processo"');
+      expect(html).toContain("← Board");
     });
   });
 });

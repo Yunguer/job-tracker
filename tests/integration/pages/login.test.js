@@ -27,6 +27,14 @@ describe("GET /login", () => {
 
       expect(response.status).toBe(200);
     });
+
+    test("vê o toggle de tema e a marca", async () => {
+      const response = await fetch("http://localhost:3000/login");
+
+      const html = await response.text();
+      expect(html).toContain('aria-label="Alternar tema"');
+      expect(html).toContain("Job Tracker");
+    });
   });
 
   describe("Usuário autenticado", () => {

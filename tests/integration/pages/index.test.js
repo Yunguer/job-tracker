@@ -41,6 +41,10 @@ describe("GET /", () => {
     test("vê o board com as 5 colunas, seu nome e o botão de sair", async () => {
       const createdUser = await orchestrator.createUser();
       const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "ColunaCorp",
+        cargo: "Dev",
+      });
 
       const response = await fetch("http://localhost:3000/", {
         headers: { Cookie: `session_id=${sessionObject.token}` },
@@ -67,7 +71,7 @@ describe("GET /", () => {
       });
 
       const html = await response.text();
-      expect(html).toContain("Nada em Interessado ainda.");
+      expect(html).toContain("Sua primeira vaga começa aqui.");
     });
 
     test("vê o toggle de tema e o script anti-flash", async () => {
@@ -86,6 +90,10 @@ describe("GET /", () => {
     test("vê a barra de abas de etapa para telas pequenas", async () => {
       const createdUser = await orchestrator.createUser();
       const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "AbasCorp",
+        cargo: "Dev",
+      });
 
       const response = await fetch("http://localhost:3000/", {
         headers: { Cookie: `session_id=${sessionObject.token}` },
@@ -224,6 +232,23 @@ describe("GET /", () => {
 
       const html = await response.text();
       expect(html).toContain("border-left-color:var(--etapa-aplicado)");
+    });
+
+    test("cada coluna vazia mostra o próprio convite", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "SoUmaCorp",
+        cargo: "Dev",
+        etapa: "aplicado",
+      });
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain("Nada em Interessado ainda.");
     });
   });
 });
