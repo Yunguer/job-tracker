@@ -44,7 +44,7 @@ export default function Login() {
       rodape={
         <>
           Ainda não tem conta?{" "}
-          <Link href="/cadastro" className="text-blue-600 hover:underline">
+          <Link href="/cadastro" className="text-acento hover:underline">
             Criar conta
           </Link>
         </>

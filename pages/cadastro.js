@@ -51,7 +51,7 @@ export default function Cadastro() {
       rodape={
         <>
           Já tem conta?{" "}
-          <Link href="/login" className="text-blue-600 hover:underline">
+          <Link href="/login" className="text-acento hover:underline">
             Entrar
           </Link>
         </>

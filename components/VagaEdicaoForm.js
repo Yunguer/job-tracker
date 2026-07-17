@@ -78,14 +78,14 @@ export default function VagaEdicaoForm({ vagaInicial, aoSalvar }) {
           onChange={atualiza("cargo")}
         />
         <div className="flex flex-col gap-1">
-          <label htmlFor="etapa" className="text-sm font-medium text-slate-600">
+          <label htmlFor="etapa" className="text-sm font-medium text-suave">
             Etapa
           </label>
           <select
             id="etapa"
             value={campos.etapa}
             onChange={(e) => atualiza("etapa")(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white p-3 outline-none transition-colors focus:border-blue-600"
+            className="rounded-lg border border-borda bg-superficie p-3 outline-none transition-colors focus:border-acento"
           >
             {ETAPAS.map((etapa) => (
               <option key={etapa} value={etapa}>
@@ -136,10 +136,7 @@ export default function VagaEdicaoForm({ vagaInicial, aoSalvar }) {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label
-          htmlFor="descricao"
-          className="text-sm font-medium text-slate-600"
-        >
+        <label htmlFor="descricao" className="text-sm font-medium text-suave">
           Descrição
         </label>
         <textarea
@@ -147,18 +144,18 @@ export default function VagaEdicaoForm({ vagaInicial, aoSalvar }) {
           value={campos.descricao}
           onChange={(e) => atualiza("descricao")(e.target.value)}
           rows={4}
-          className="rounded-lg border border-slate-300 bg-white p-3 outline-none transition-colors focus:border-blue-600"
+          className="rounded-lg border border-borda bg-superficie p-3 outline-none transition-colors focus:border-acento"
         />
       </div>
-      {erro ? <p className="text-sm text-red-600">{erro}</p> : null}
+      {erro ? <p className="text-sm text-perigo">{erro}</p> : null}
       <div className="flex items-center justify-end gap-3">
         {estado === "salvo" ? (
-          <span className="text-sm text-slate-500">Salvo.</span>
+          <span className="dado text-sm text-suave">Salvo.</span>
         ) : null}
         <button
           type="submit"
           disabled={estado === "salvando"}
-          className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-lg bg-acento px-5 py-3 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
         >
           {estado === "salvando" ? "Salvando…" : "Salvar"}
         </button>
