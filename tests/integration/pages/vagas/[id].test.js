@@ -181,6 +181,40 @@ describe("GET /vagas/[id]", () => {
       const html = await response.text();
       expect(html).toContain("· Movido para Aplicado");
     });
+
+    test("mostra as ações de editar e excluir só no evento manual", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id);
+      await orchestrator.createEvento(vagaCriada.id, createdUser.id, {
+        titulo: "Call com RH",
+      });
+
+      const patchResponse = await fetch(
+        `http://localhost:3000/api/v1/vagas/${vagaCriada.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: `session_id=${sessionObject.token}`,
+          },
+          body: JSON.stringify({ etapa: "aplicado" }),
+        },
+      );
+      expect(patchResponse.status).toBe(200);
+
+      const response = await fetch(
+        `http://localhost:3000/vagas/${vagaCriada.id}`,
+        {
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      const html = await response.text();
+      expect(html).toContain('aria-label="Editar evento: Call com RH"');
+      expect(html).toContain('aria-label="Excluir evento: Call com RH"');
+      expect(html).not.toContain("Editar evento: Movido para Aplicado");
+    });
   });
 
   describe("Ações da vaga", () => {
