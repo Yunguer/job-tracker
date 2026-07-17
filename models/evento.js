@@ -1,6 +1,11 @@
 import database from "infra/database.js";
 import vaga from "models/vaga.js";
-import { ValidationError } from "infra/errors.js";
+import { NotFoundError, ValidationError } from "infra/errors.js";
+
+// Aceita apenas UUID bem-formado; qualquer outra coisa é o mesmo 404 do
+// inexistente (evita erro cru do Postgres em cast de uuid e não vaza nada).
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function create(vagaId, userId, eventoInputValues = {}) {
   // Reusa o 404 idêntico do model vaga p/ alheia/inexistente/id malformado.
@@ -52,6 +57,118 @@ async function findAllByVagaIdAndUserId(vagaId, userId) {
   return results.rows.map(formatEvento);
 }
 
+function eventoNaoEncontrado() {
+  return new NotFoundError({
+    message: "O evento não foi encontrado no sistema.",
+    action: "Verifique o identificador e tente novamente.",
+  });
+}
+
+// Guarda comum de edição/exclusão: dono da vaga (404 do model vaga),
+// evento bem-formado/existente/da vaga (404 idêntico entre si) e manual —
+// evento automático é o histórico do sistema e não pode ser alterado.
+async function findOneEditavel(vagaId, userId, eventoId) {
+  await vaga.findOneByIdAndUserId(vagaId, userId);
+
+  if (typeof eventoId !== "string" || !UUID_REGEX.test(eventoId)) {
+    throw eventoNaoEncontrado();
+  }
+
+  const results = await database.query({
+    text: `
+      SELECT
+        *
+      FROM
+        eventos
+      WHERE
+        id = $1
+        AND vaga_id = $2
+      LIMIT
+        1
+      ;`,
+    values: [eventoId, vagaId],
+  });
+
+  if (results.rowCount === 0) {
+    throw eventoNaoEncontrado();
+  }
+
+  if (results.rows[0].automatico) {
+    throw new ValidationError({
+      message: "O evento automático não pode ser alterado.",
+      action: "Edite ou exclua apenas eventos criados por você.",
+    });
+  }
+
+  return formatEvento(results.rows[0]);
+}
+
+async function update(vagaId, userId, eventoId, eventoInputValues = {}) {
+  const eventoAtual = await findOneEditavel(vagaId, userId, eventoId);
+
+  const algumCampo = ["titulo", "nota", "data_evento"].some(
+    (campo) => eventoInputValues[campo] !== undefined,
+  );
+  if (!algumCampo) {
+    throw new ValidationError({
+      message: "Informe ao menos um campo para atualizar.",
+      action: "Envie os campos que deseja alterar.",
+    });
+  }
+
+  if (eventoInputValues.titulo !== undefined) {
+    validateTitulo(eventoInputValues.titulo);
+  }
+  validateNota(eventoInputValues.nota);
+  if (eventoInputValues.data_evento !== undefined) {
+    // No update, null não vira "hoje": evento sempre tem data.
+    if (eventoInputValues.data_evento === null) {
+      throw dataEventoInvalida();
+    }
+    validateDataEvento(eventoInputValues.data_evento);
+  }
+
+  const eventoAtualizado = {
+    titulo:
+      eventoInputValues.titulo !== undefined
+        ? eventoInputValues.titulo.trim()
+        : eventoAtual.titulo,
+    nota:
+      eventoInputValues.nota !== undefined
+        ? eventoInputValues.nota
+        : eventoAtual.nota,
+    data_evento:
+      eventoInputValues.data_evento !== undefined
+        ? eventoInputValues.data_evento
+        : eventoAtual.data_evento,
+  };
+
+  const results = await database.query({
+    text: `
+      UPDATE
+        eventos
+      SET
+        titulo = $3,
+        nota = $4,
+        data_evento = $5
+      WHERE
+        id = $1
+        AND vaga_id = $2
+      RETURNING
+        *
+      ;`,
+    values: [
+      eventoId,
+      vagaId,
+      eventoAtualizado.titulo,
+      eventoAtualizado.nota,
+      eventoAtualizado.data_evento,
+    ],
+  });
+
+  return formatEvento(results.rows[0]);
+}
+
 function validateTitulo(titulo) {
   if (typeof titulo !== "string" || titulo.trim() === "") {
     throw new ValidationError({
@@ -87,11 +204,15 @@ function validateDataEvento(dataEvento) {
     !Number.isNaN(Date.parse(dataEvento));
 
   if (!formatoValido) {
-    throw new ValidationError({
-      message: "A data do evento é inválida.",
-      action: "Use o formato AAAA-MM-DD.",
-    });
+    throw dataEventoInvalida();
   }
+}
+
+function dataEventoInvalida() {
+  return new ValidationError({
+    message: "A data do evento é inválida.",
+    action: "Use o formato AAAA-MM-DD.",
+  });
 }
 
 // O driver devolve colunas `date` como Date (meia-noite LOCAL); a API fala
@@ -121,6 +242,7 @@ function dataLocalDeHoje() {
 const evento = {
   create,
   findAllByVagaIdAndUserId,
+  update,
 };
 
 export default evento;
