@@ -169,6 +169,23 @@ async function update(vagaId, userId, eventoId, eventoInputValues = {}) {
   return formatEvento(results.rows[0]);
 }
 
+async function deleteByIdAndVagaIdAndUserId(vagaId, userId, eventoId) {
+  const eventoExcluido = await findOneEditavel(vagaId, userId, eventoId);
+
+  await database.query({
+    text: `
+      DELETE FROM
+        eventos
+      WHERE
+        id = $1
+        AND vaga_id = $2
+      ;`,
+    values: [eventoId, vagaId],
+  });
+
+  return eventoExcluido;
+}
+
 function validateTitulo(titulo) {
   if (typeof titulo !== "string" || titulo.trim() === "") {
     throw new ValidationError({
@@ -243,6 +260,7 @@ const evento = {
   create,
   findAllByVagaIdAndUserId,
   update,
+  deleteByIdAndVagaIdAndUserId,
 };
 
 export default evento;
