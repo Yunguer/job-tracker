@@ -171,4 +171,27 @@ describe("GET /vagas/[id]", () => {
       expect(html).toContain("Excluir vaga");
     });
   });
+
+  describe("Trilho de etapas", () => {
+    test("mostra a etapa atual da vaga", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id, {
+        empresa: "TrilhoCorp",
+        cargo: "Dev",
+        etapa: "em_processo",
+      });
+
+      const response = await fetch(
+        `http://localhost:3000/vagas/${vagaCriada.id}`,
+        {
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      const html = await response.text();
+      expect(html).toContain('aria-label="Etapa atual: Em processo"');
+      expect(html).toContain("← Board");
+    });
+  });
 });
