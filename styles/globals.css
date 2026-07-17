@@ -58,6 +58,17 @@
   .anima-entrada {
     animation: entrada 220ms ease-out both;
   }
+
+  /* O momento orquestrado do detalhe: o preenchimento do trilho varre até
+     a estação atual; a estação atual pulsa na própria cor (--pulso vem de
+     style inline). O kill global de reduced-motion zera os dois. */
+  .trilho-preenchimento {
+    animation: preencher 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .trilho-pulso {
+    animation: pulso 2s ease-in-out infinite;
+  }
 }
 
 @keyframes entrada {
@@ -68,6 +79,22 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes preencher {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes pulso {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--pulso);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
   }
 }
 

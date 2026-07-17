@@ -100,7 +100,7 @@ describe("GET /vagas/[id]", () => {
       const html = await response.text();
       expect(html).toContain("Linha do tempo");
       expect(html).toContain("Nenhum evento ainda.");
-      expect(html).toContain("Novo evento");
+      expect(html).toContain("Adicionar evento");
     });
 
     test("vê o evento manual com título e nota", async () => {
