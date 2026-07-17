@@ -99,7 +99,7 @@ describe("GET /vagas/[id]", () => {
 
       const html = await response.text();
       expect(html).toContain("Linha do tempo");
-      expect(html).toContain("Nenhum evento ainda.");
+      expect(html).toContain("A linha do tempo está vazia.");
       expect(html).toContain("Adicionar evento");
     });
 
@@ -151,6 +151,35 @@ describe("GET /vagas/[id]", () => {
 
       const html = await response.text();
       expect(html).toContain("Movido para Aplicado");
+    });
+
+    test("o evento automático aparece como linha discreta com data", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      const vagaCriada = await orchestrator.createVaga(createdUser.id);
+
+      const patchResponse = await fetch(
+        `http://localhost:3000/api/v1/vagas/${vagaCriada.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: `session_id=${sessionObject.token}`,
+          },
+          body: JSON.stringify({ etapa: "aplicado" }),
+        },
+      );
+      expect(patchResponse.status).toBe(200);
+
+      const response = await fetch(
+        `http://localhost:3000/vagas/${vagaCriada.id}`,
+        {
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      const html = await response.text();
+      expect(html).toContain("· Movido para Aplicado");
     });
   });
 
