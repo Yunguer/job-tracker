@@ -86,20 +86,18 @@ export default function DetalheVaga({ usuario, vagaInicial, eventosIniciais }) {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-2xl font-bold">{vagaInicial.cargo}</h2>
-              <p className="mt-1 text-sm text-slate-600">
-                {vagaInicial.empresa}
-              </p>
+              <p className="mt-1 text-sm text-suave">{vagaInicial.empresa}</p>
             </div>
             <button
               type="button"
               onClick={() => setModalExcluir(true)}
-              className="shrink-0 text-sm text-red-600 transition-colors hover:text-red-700"
+              className="shrink-0 text-sm text-perigo transition-colors hover:opacity-80"
             >
               Excluir vaga
             </button>
           </div>
           {erroExcluir ? (
-            <p className="mt-2 text-sm text-red-600">{erroExcluir}</p>
+            <p className="mt-2 text-sm text-perigo">{erroExcluir}</p>
           ) : null}
           <div className="mt-8 grid items-start gap-10 lg:grid-cols-[3fr,2fr]">
             <section>

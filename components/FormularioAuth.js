@@ -20,21 +20,21 @@ export function FormularioAuth({
       <div className="mx-auto flex min-h-screen max-w-sm flex-col px-6">
         <main className="flex flex-1 flex-col justify-center pb-16">
           <h1 className="text-3xl font-bold">{titulo}</h1>
-          <p className="mt-2 text-sm text-slate-600">{subtitulo}</p>
+          <p className="mt-2 text-sm text-suave">{subtitulo}</p>
 
           <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-4">
             {children}
-            {erro ? <p className="text-sm text-red-600">{erro}</p> : null}
+            {erro ? <p className="text-sm text-perigo">{erro}</p> : null}
             <button
               type="submit"
               disabled={enviando}
-              className="mt-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+              className="mt-2 rounded-lg bg-acento px-5 py-3 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
             >
               {textoBotao}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">{rodape}</p>
+          <p className="mt-6 text-center text-sm text-suave">{rodape}</p>
         </main>
       </div>
     </>
@@ -52,7 +52,7 @@ export function Campo({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-600">
+      <label htmlFor={id} className="text-sm font-medium text-suave">
         {rotulo}
       </label>
       <input
@@ -62,7 +62,7 @@ export function Campo({
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
         required={required}
-        className="rounded-lg border border-slate-300 bg-white p-3 outline-none transition-colors focus:border-blue-600"
+        className="rounded-lg border border-borda bg-superficie p-3 outline-none transition-colors focus:border-acento"
       />
     </div>
   );

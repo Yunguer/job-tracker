@@ -14,7 +14,7 @@ export default function ModalConfirmacao({
 
   return (
     <div
-      className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) aoFechar();
       }}
@@ -23,18 +23,18 @@ export default function ModalConfirmacao({
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-confirmacao"
-        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-sm rounded-2xl border border-borda bg-superficie p-6 shadow-xl"
       >
         <h2 id="titulo-confirmacao" className="text-lg font-bold">
           {titulo}
         </h2>
-        <p className="mt-2 text-sm text-slate-600">{mensagem}</p>
+        <p className="mt-2 text-sm text-suave">{mensagem}</p>
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
             onClick={aoFechar}
             disabled={confirmando}
-            className="rounded-lg px-4 py-2 text-sm text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-50"
+            className="rounded-lg px-4 py-2 text-sm text-suave transition-colors hover:bg-superficie-2 hover:text-principal disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -42,7 +42,7 @@ export default function ModalConfirmacao({
             type="button"
             onClick={aoConfirmar}
             disabled={confirmando}
-            className="rounded-lg bg-red-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+            className="rounded-lg bg-perigo px-5 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
           >
             {confirmando ? "Excluindo…" : textoConfirmar}
           </button>

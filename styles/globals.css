@@ -3,7 +3,81 @@
 @tailwind utilities;
 
 @layer base {
+  /* Tokens semânticos (RGB p/ alpha do Tailwind). Fonte: spec 2026-07-16. */
+  :root {
+    color-scheme: light;
+    --fundo: 251 251 252;
+    --superficie: 255 255 255;
+    --superficie-2: 243 244 247;
+    --borda: 230 231 236;
+    --principal: 27 28 33;
+    --suave: 113 114 123;
+    --acento: 91 84 230;
+    --perigo: 229 72 77;
+    --etapa-interessado: #8b5cf6;
+    --etapa-aplicado: #3b82f6;
+    --etapa-em_processo: #f59e0b;
+    --etapa-oferta: #10b981;
+    --etapa-encerrado: #94a3b8;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --fundo: 14 15 19;
+    --superficie: 23 24 29;
+    --superficie-2: 30 32 39;
+    --borda: 42 44 52;
+    --principal: 236 237 239;
+    --suave: 154 155 165;
+    --acento: 139 132 255;
+    --perigo: 255 99 105;
+    --etapa-interessado: #a78bfa;
+    --etapa-aplicado: #60a5fa;
+    --etapa-em_processo: #fbbf24;
+    --etapa-oferta: #34d399;
+    --etapa-encerrado: #6b7280;
+  }
+
+  /* A UI é rem-based: escalar a raiz escala tudo — notebook a 4K. */
+  html {
+    font-size: clamp(15px, 11px + 0.35vw, 19px);
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-fundo text-principal antialiased;
+  }
+}
+
+@layer utilities {
+  /* Voz de dado: números tabulares p/ datas, contagens e "há N dias". */
+  .dado {
+    font-feature-settings: "tnum";
+  }
+
+  /* Entrada orquestrada do board (stagger via animation-delay inline). */
+  .anima-entrada {
+    animation: entrada 220ms ease-out both;
+  }
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

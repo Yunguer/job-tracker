@@ -3,8 +3,9 @@ import Link from "next/link";
 import { ETAPAS, ETAPAS_LEGIVEIS } from "lib/etapas.js";
 import useEscapeKey from "lib/useEscapeKey.js";
 
-// Card da vaga no board: cargo, empresa, badge de dias desde a aplicação e
-// o menu que move o card de etapa (sem drag-and-drop nesta versão).
+// Card da vaga no board: lombada na cor da etapa (borda esquerda), cargo,
+// empresa, badge de dias e o menu que move o card de etapa. O Link e o
+// menu são IRMÃOS — interativos nunca aninhados.
 export default function VagaCard({ vaga, onMover }) {
   const [menuAberto, setMenuAberto] = useState(false);
   const containerRef = useRef(null);
@@ -32,13 +33,16 @@ export default function VagaCard({ vaga, onMover }) {
   }, [menuAberto]);
 
   return (
-    <article className="relative rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+    <article
+      className="relative rounded-lg border border-borda border-l-[3px] bg-superficie p-3 shadow-sm transition duration-150 hover:-translate-y-px hover:shadow-md"
+      style={{ borderLeftColor: `var(--etapa-${vaga.etapa})` }}
+    >
       <div className="flex items-start justify-between gap-2">
         <Link href={`/vagas/${vaga.id}`} className="block min-w-0 flex-1">
-          <p className="text-sm font-medium text-slate-900 hover:text-blue-700">
+          <p className="text-[0.9375rem] font-semibold text-principal transition-colors hover:text-acento">
             {vaga.cargo}
           </p>
-          <p className="mt-0.5 text-sm text-slate-600">{vaga.empresa}</p>
+          <p className="mt-0.5 text-sm text-suave">{vaga.empresa}</p>
         </Link>
         <div ref={containerRef} className="relative">
           <button
@@ -47,14 +51,14 @@ export default function VagaCard({ vaga, onMover }) {
             aria-haspopup="menu"
             aria-expanded={menuAberto}
             aria-label={`Mover ${vaga.cargo} de etapa`}
-            className="-mr-1 -mt-1 rounded px-1.5 py-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="-mr-1 -mt-1 rounded px-1.5 py-0.5 text-suave transition-colors hover:bg-superficie-2 hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento"
           >
             ⋯
           </button>
           {menuAberto ? (
             <div
               role="menu"
-              className="absolute right-0 z-10 mt-1 w-48 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+              className="absolute right-0 z-10 mt-1 w-48 overflow-hidden rounded-lg border border-borda bg-superficie py-1 shadow-lg"
             >
               {ETAPAS.filter((etapa) => etapa !== vaga.etapa).map((etapa) => (
                 <button
@@ -65,9 +69,14 @@ export default function VagaCard({ vaga, onMover }) {
                     setMenuAberto(false);
                     onMover(vaga, etapa);
                   }}
-                  className="block w-full px-4 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100"
+                  className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-principal transition-colors hover:bg-superficie-2"
                 >
-                  Mover para {ETAPAS_LEGIVEIS[etapa]}
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: `var(--etapa-${etapa})` }}
+                  />
+                  {`Mover para ${ETAPAS_LEGIVEIS[etapa]}`}
                 </button>
               ))}
             </div>
@@ -75,7 +84,12 @@ export default function VagaCard({ vaga, onMover }) {
         </div>
       </div>
       {badge ? (
-        <span className="mt-2 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700">
+        <span className="dado mt-2 inline-flex items-center gap-1.5 text-xs text-suave">
+          <span
+            aria-hidden="true"
+            className="h-2.5 w-0.5 rounded-full"
+            style={{ backgroundColor: `var(--etapa-${vaga.etapa})` }}
+          />
           {badge}
         </span>
       ) : null}

@@ -67,7 +67,33 @@ describe("GET /", () => {
       });
 
       const html = await response.text();
-      expect(html).toContain("Nenhuma vaga");
+      expect(html).toContain("Nada em Interessado ainda.");
+    });
+
+    test("vê o toggle de tema e o script anti-flash", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain('aria-label="Alternar tema"');
+      expect(html).toContain('localStorage.getItem("tema")');
+    });
+
+    test("vê a barra de abas de etapa para telas pequenas", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain('role="tablist"');
+      expect(html).toContain('aria-selected="true"');
     });
   });
 
@@ -181,6 +207,23 @@ describe("GET /", () => {
 
       const html = await response.text();
       expect(html).toContain(`href="/vagas/${vagaCriada.id}"`);
+    });
+
+    test("cada card carrega a lombada na cor da etapa", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "LombadaCorp",
+        cargo: "Dev",
+        etapa: "aplicado",
+      });
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain("border-left-color:var(--etapa-aplicado)");
     });
   });
 });

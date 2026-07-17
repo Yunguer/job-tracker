@@ -51,7 +51,7 @@ export default function EventoForm({ vagaId, aoCriar }) {
         onChange={setTitulo}
       />
       <div className="flex flex-col gap-1">
-        <label htmlFor="nota" className="text-sm font-medium text-slate-600">
+        <label htmlFor="nota" className="text-sm font-medium text-suave">
           Nota (opcional)
         </label>
         <textarea
@@ -59,7 +59,7 @@ export default function EventoForm({ vagaId, aoCriar }) {
           value={nota}
           onChange={(e) => setNota(e.target.value)}
           rows={3}
-          className="rounded-lg border border-slate-300 bg-white p-3 outline-none transition-colors focus:border-blue-600"
+          className="rounded-lg border border-borda bg-superficie p-3 outline-none transition-colors focus:border-acento"
         />
       </div>
       <Campo
@@ -70,11 +70,11 @@ export default function EventoForm({ vagaId, aoCriar }) {
         onChange={setDataEvento}
         required={false}
       />
-      {erro ? <p className="text-sm text-red-600">{erro}</p> : null}
+      {erro ? <p className="text-sm text-perigo">{erro}</p> : null}
       <button
         type="submit"
         disabled={enviando}
-        className="self-end rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+        className="self-end rounded-lg bg-acento px-5 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
       >
         {enviando ? "Adicionando…" : "Adicionar evento"}
       </button>
