@@ -67,7 +67,7 @@ export default function VagaCard({ vaga, onMover }) {
                   role="menuitem"
                   onClick={() => {
                     setMenuAberto(false);
-                    onMover(vaga, etapa);
+                    onMover(vaga.id, etapa);
                   }}
                   className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-principal transition-colors hover:bg-superficie-2 focus-visible:bg-superficie-2 focus-visible:outline-none"
                 >
