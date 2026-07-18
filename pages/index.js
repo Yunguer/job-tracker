@@ -9,6 +9,7 @@ import VagaForm from "components/VagaForm.js";
 import { ETAPAS, ETAPAS_LEGIVEIS } from "lib/etapas.js";
 import { redirecionaSeAnonimo } from "lib/autenticacao-ssr.js";
 import fetcher from "lib/fetcher.js";
+import moverVagaNaLista from "lib/moverVagaNaLista.js";
 import vaga from "models/vaga.js";
 
 // O board chega pronto do servidor (sem flash e testável por integração);
@@ -45,21 +46,31 @@ export default function Board({ usuario, vagasIniciais }) {
     ]),
   );
 
-  async function moverVaga(vagaAlvo, novaEtapa) {
+  async function moverVaga(vagaId, novaEtapa) {
     setErro("");
     try {
-      await fetcher(`/api/v1/vagas/${vagaAlvo.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ etapa: novaEtapa }),
-      });
+      await mutate(
+        async (vagasAtuais) => {
+          await fetcher(`/api/v1/vagas/${vagaId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ etapa: novaEtapa }),
+          });
+          return moverVagaNaLista(vagasAtuais ?? vagas, vagaId, novaEtapa);
+        },
+        {
+          // O card muda de coluna na hora; se o PATCH falhar o SWR reverte
+          // sozinho e o catch mostra o erro. A revalidação final sincroniza
+          // com o servidor sem virar erro da ação (convenção do M8).
+          optimisticData: (vagasAtuais) =>
+            moverVagaNaLista(vagasAtuais ?? vagas, vagaId, novaEtapa),
+          rollbackOnError: true,
+          revalidate: true,
+        },
+      );
     } catch (e) {
       setErro(e.body?.message || "Não foi possível mover a vaga.");
-      return;
     }
-    // PATCH aplicado: falha na revalidação não pode virar erro da ação —
-    // o board apenas fica desatualizado até a próxima revalidação.
-    await mutate().catch(() => {});
   }
 
   return (

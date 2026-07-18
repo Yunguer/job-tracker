@@ -8,6 +8,7 @@ import useEscapeKey from "lib/useEscapeKey.js";
 // menu são IRMÃOS — interativos nunca aninhados.
 export default function VagaCard({ vaga, onMover }) {
   const [menuAberto, setMenuAberto] = useState(false);
+  const [arrastando, setArrastando] = useState(false);
   const containerRef = useRef(null);
   const badge = badgeAplicacao(vaga.data_aplicacao);
 
@@ -34,7 +35,16 @@ export default function VagaCard({ vaga, onMover }) {
 
   return (
     <article
-      className="relative rounded-lg border border-borda border-l-[3px] bg-superficie p-3 shadow-sm transition duration-150 hover:-translate-y-px hover:shadow-md"
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", vaga.id);
+        e.dataTransfer.effectAllowed = "move";
+        setArrastando(true);
+      }}
+      onDragEnd={() => setArrastando(false)}
+      className={`relative cursor-grab rounded-lg border border-borda border-l-[3px] bg-superficie p-3 shadow-sm transition duration-150 hover:-translate-y-px hover:shadow-md active:cursor-grabbing ${
+        arrastando ? "opacity-50" : ""
+      }`}
       style={{ borderLeftColor: `var(--etapa-${vaga.etapa})` }}
     >
       <div className="flex items-start justify-between gap-2">
@@ -67,7 +77,7 @@ export default function VagaCard({ vaga, onMover }) {
                   role="menuitem"
                   onClick={() => {
                     setMenuAberto(false);
-                    onMover(vaga, etapa);
+                    onMover(vaga.id, etapa);
                   }}
                   className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-principal transition-colors hover:bg-superficie-2 focus-visible:bg-superficie-2 focus-visible:outline-none"
                 >

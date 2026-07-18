@@ -250,5 +250,21 @@ describe("GET /", () => {
       const html = await response.text();
       expect(html).toContain("Nada em Interessado ainda.");
     });
+
+    test("cada card é arrastável", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "ArrastaCorp",
+        cargo: "Dev",
+      });
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain('draggable="true"');
+    });
   });
 });
