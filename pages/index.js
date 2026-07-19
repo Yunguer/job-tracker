@@ -21,11 +21,20 @@ export async function getServerSideProps(context) {
 
   const vagas = await vaga.findAllByUserId(resultado.props.usuario.id);
 
+  // O board usa só estes campos — o resto (descrição, salário, link...)
+  // não precisa viajar no __NEXT_DATA__ de todas as vagas.
+  const vagasDoBoard = vagas.map((umaVaga) => ({
+    id: umaVaga.id,
+    cargo: umaVaga.cargo,
+    empresa: umaVaga.empresa,
+    etapa: umaVaga.etapa,
+    data_aplicacao: umaVaga.data_aplicacao,
+  }));
+
   return {
     props: {
       ...resultado.props,
-      // Datas do driver (created_at/updated_at) viram strings serializáveis.
-      vagasIniciais: JSON.parse(JSON.stringify(vagas)),
+      vagasIniciais: JSON.parse(JSON.stringify(vagasDoBoard)),
     },
   };
 }

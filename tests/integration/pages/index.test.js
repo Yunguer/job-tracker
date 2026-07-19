@@ -266,5 +266,23 @@ describe("GET /", () => {
       const html = await response.text();
       expect(html).toContain('draggable="true"');
     });
+
+    test("não vaza campos que o board não usa", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "VazamentoCorp",
+        cargo: "Dev",
+        descricao: "SegredoQueNaoVaza",
+      });
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain("VazamentoCorp");
+      expect(html).not.toContain("SegredoQueNaoVaza");
+    });
   });
 });
