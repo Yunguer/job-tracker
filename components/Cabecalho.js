@@ -1,12 +1,39 @@
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import fetcher from "lib/fetcher.js";
 import useTema from "lib/useTema.js";
+import useEscapeKey from "lib/useEscapeKey.js";
+import ModalExcluirConta from "components/ModalExcluirConta.js";
 import { IconeLua, IconeSol } from "components/IconesTema.js";
 
 // Cabeçalho das páginas logadas: marca (link p/ o board), ação primária
-// opcional (nova vaga, só no board), tema, usuário e sair.
+// opcional (nova vaga, só no board), tema, menu da conta e sair.
 export default function Cabecalho({ usuario, onNovaVaga }) {
   const { temaEscuro, alternarTema } = useTema();
+  const [menuAberto, setMenuAberto] = useState(false);
+  const [modalExcluir, setModalExcluir] = useState(false);
+  const containerRef = useRef(null);
+
+  useEscapeKey(() => setMenuAberto(false), menuAberto);
+
+  // Fecha o menu ao clicar fora.
+  useEffect(() => {
+    if (!menuAberto) return;
+
+    function aoClicarFora(evento) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(evento.target)
+      ) {
+        setMenuAberto(false);
+      }
+    }
+
+    document.addEventListener("mousedown", aoClicarFora);
+    return () => {
+      document.removeEventListener("mousedown", aoClicarFora);
+    };
+  }, [menuAberto]);
 
   async function sair() {
     try {
@@ -18,47 +45,84 @@ export default function Cabecalho({ usuario, onNovaVaga }) {
   }
 
   return (
-    <header className="sticky top-0 z-10 border-b border-borda bg-fundo/80 backdrop-blur">
-      <div className="flex h-14 items-center justify-between px-6">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-[1.0625rem] font-bold tracking-[-0.02em] text-principal"
-        >
-          <span
-            aria-hidden="true"
-            className="h-3 w-3 rounded-[3px] bg-acento"
-          />
-          Job Tracker
-        </Link>
-        <div className="flex items-center gap-3">
-          {onNovaVaga ? (
+    <>
+      <header className="sticky top-0 z-10 border-b border-borda bg-fundo/80 backdrop-blur">
+        <div className="flex h-14 items-center justify-between px-6">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-[1.0625rem] font-bold tracking-[-0.02em] text-principal"
+          >
+            <span
+              aria-hidden="true"
+              className="h-3 w-3 rounded-[3px] bg-acento"
+            />
+            Job Tracker
+          </Link>
+          <div className="flex items-center gap-3">
+            {onNovaVaga ? (
+              <button
+                type="button"
+                onClick={onNovaVaga}
+                className="rounded-lg bg-acento px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2 focus-visible:ring-offset-fundo active:scale-[0.98]"
+              >
+                + Nova vaga
+              </button>
+            ) : null}
+            <span aria-hidden="true" className="h-5 w-px bg-borda" />
+            <div ref={containerRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuAberto((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={menuAberto}
+                aria-label="Abrir menu da conta"
+                className="rounded-md px-1.5 py-0.5 text-sm text-suave transition-colors hover:bg-superficie-2 hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento"
+              >
+                {usuario.username}
+              </button>
+              {menuAberto ? (
+                <div
+                  role="menu"
+                  className="absolute right-0 z-10 mt-1 w-56 overflow-hidden rounded-lg border border-borda bg-superficie py-1 shadow-lg"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuAberto(false);
+                      setModalExcluir(true);
+                    }}
+                    className="block w-full px-4 py-2 text-left text-sm text-perigo transition-colors hover:bg-superficie-2 focus-visible:bg-superficie-2 focus-visible:outline-none"
+                  >
+                    Excluir minha conta
+                  </button>
+                </div>
+              ) : null}
+            </div>
             <button
               type="button"
-              onClick={onNovaVaga}
-              className="rounded-lg bg-acento px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2 focus-visible:ring-offset-fundo active:scale-[0.98]"
+              onClick={alternarTema}
+              aria-label="Alternar tema"
+              className="flex h-8 w-8 items-center justify-center rounded-md text-suave transition-colors hover:bg-superficie-2 hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento"
             >
-              + Nova vaga
+              {temaEscuro ? <IconeSol /> : <IconeLua />}
             </button>
-          ) : null}
-          <span aria-hidden="true" className="h-5 w-px bg-borda" />
-          <span className="text-sm text-suave">{usuario.username}</span>
-          <button
-            type="button"
-            onClick={alternarTema}
-            aria-label="Alternar tema"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-suave transition-colors hover:bg-superficie-2 hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento"
-          >
-            {temaEscuro ? <IconeSol /> : <IconeLua />}
-          </button>
-          <button
-            type="button"
-            onClick={sair}
-            className="rounded-md text-sm text-suave transition-colors hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento"
-          >
-            Sair
-          </button>
+            <button
+              type="button"
+              onClick={sair}
+              className="rounded-md text-sm text-suave transition-colors hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento"
+            >
+              Sair
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      {modalExcluir ? (
+        <ModalExcluirConta
+          username={usuario.username}
+          aoFechar={() => setModalExcluir(false)}
+        />
+      ) : null}
+    </>
   );
 }
