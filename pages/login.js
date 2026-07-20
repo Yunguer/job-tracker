@@ -6,14 +6,21 @@ import { FormularioAuth, Campo } from "components/FormularioAuth.js";
 import { redirecionaSeAutenticado } from "lib/autenticacao-ssr.js";
 
 export async function getServerSideProps(context) {
-  return await redirecionaSeAutenticado(context);
+  const resultado = await redirecionaSeAutenticado(context);
+  if (resultado.redirect) return resultado;
+
+  return {
+    props: { ...resultado.props, erroOauth: context.query.erro === "oauth" },
+  };
 }
 
-export default function Login() {
+export default function Login({ erroOauth }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [erro, setErro] = useState("");
+  const [erro, setErro] = useState(
+    erroOauth ? "Não foi possível entrar com o Google. Tente de novo." : "",
+  );
   const [enviando, setEnviando] = useState(false);
 
   async function entrar(evento) {
