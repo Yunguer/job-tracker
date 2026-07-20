@@ -35,6 +35,23 @@ describe("GET /login", () => {
       expect(html).toContain('aria-label="Alternar tema"');
       expect(html).toContain("Job Tracker");
     });
+
+    test("vê o botão de entrar com Google", async () => {
+      const response = await fetch("http://localhost:3000/login");
+
+      const html = await response.text();
+      expect(html).toContain("Entrar com Google");
+      expect(html).toContain('href="/api/v1/oauth/google"');
+    });
+
+    test("com erro de oauth na URL, vê a mensagem", async () => {
+      const response = await fetch("http://localhost:3000/login?erro=oauth");
+
+      const html = await response.text();
+      expect(html).toContain(
+        "Não foi possível entrar com o Google. Tente de novo.",
+      );
+    });
   });
 
   describe("Usuário autenticado", () => {
