@@ -2,11 +2,12 @@ import { createRouter } from "next-connect";
 import controller from "infra/controller.js";
 import session from "models/session.js";
 import user from "models/user.js";
-import { UnauthorizedError } from "infra/errors.js";
+import { UnauthorizedError, ValidationError } from "infra/errors.js";
 
 const router = createRouter();
 
 router.get(getHandler);
+router.delete(deleteHandler);
 
 export default router.handler(controller.errorHandlers);
 
@@ -53,4 +54,39 @@ async function getLoggedUser(sessionToken, response) {
     created_at: userFound.created_at,
     updated_at: userFound.updated_at,
   };
+}
+
+// Excluir a conta (LGPD). Exige sessão válida — mas a validação é feita
+// aqui, não por middleware do router: o GET desta mesma rota responde 200
+// com user null para anônimo e não pode virar 401. Confirmação é digitar
+// o próprio username: a conta criada pelo Google tem senha aleatória que
+// o dono nunca viu, então pedir senha impediria justamente ele de apagar
+// os próprios dados.
+async function deleteHandler(request, response) {
+  const sessionToken = request.cookies.session_id;
+  const sessionObject = await session.findOneValidByToken(sessionToken);
+  const userFound = await user.findOneById(sessionObject.user_id);
+
+  if (request.body?.confirmacao !== userFound.username) {
+    throw new ValidationError({
+      message: "A confirmação não confere.",
+      action: "Digite exatamente o seu nome de usuário para excluir a conta.",
+    });
+  }
+
+  const deletedUser = await user.deleteById(userFound.id);
+  controller.clearSessionCookie(response);
+
+  response.setHeader(
+    "Cache-Control",
+    "no-store, no-cache, max-age=0, must-revalidate",
+  );
+
+  return response.status(200).json({
+    id: deletedUser.id,
+    username: deletedUser.username,
+    email: deletedUser.email,
+    created_at: deletedUser.created_at,
+    updated_at: deletedUser.updated_at,
+  });
 }

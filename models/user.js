@@ -97,6 +97,25 @@ async function findOneById(id) {
   }
 }
 
+// Exclusão definitiva da conta (direito de eliminação da LGPD). As FKs
+// cascateiam: sessões e vagas do usuário somem, e a linha do tempo some
+// com as vagas.
+async function deleteById(id) {
+  const results = await database.query({
+    text: `
+      DELETE FROM
+        users
+      WHERE
+        id = $1
+      RETURNING
+        *
+      ;`,
+    values: [id],
+  });
+
+  return results.rows[0];
+}
+
 // Obrigatórios e limites validados aqui para virarem 400 com mensagem clara,
 // em vez do erro cru do banco (que viraria 503/500).
 function validateRequiredFields(userInputValues) {
@@ -238,6 +257,7 @@ const user = {
   create,
   findOneByEmail,
   findOneById,
+  deleteById,
 };
 
 export default user;
