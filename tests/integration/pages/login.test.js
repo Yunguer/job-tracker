@@ -52,6 +52,14 @@ describe("GET /login", () => {
         "Não foi possível entrar com o Google. Tente de novo.",
       );
     });
+
+    test("vê a prévia do produto no painel", async () => {
+      const response = await fetch("http://localhost:3000/login");
+
+      const html = await response.text();
+      expect(html).toContain("Estúdio Aurora");
+      expect(html).toContain("Aplicada há 3 dias");
+    });
   });
 
   describe("Usuário autenticado", () => {
