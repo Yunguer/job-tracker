@@ -76,14 +76,15 @@ export default function Cabecalho({ usuario, onNovaVaga }) {
                 aria-haspopup="menu"
                 aria-expanded={menuAberto}
                 aria-label="Abrir menu da conta"
-                className="rounded-md px-1.5 py-0.5 text-sm text-suave transition-colors hover:bg-superficie-2 hover:text-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento"
+                className="flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm text-suave underline decoration-borda decoration-dotted underline-offset-4 transition-colors hover:bg-superficie-2 hover:text-principal hover:decoration-suave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento"
               >
                 {usuario.username}
+                <IconeSeta aberta={menuAberto} />
               </button>
               {menuAberto ? (
                 <div
                   role="menu"
-                  className="absolute right-0 z-10 mt-1 w-56 overflow-hidden rounded-lg border border-borda bg-superficie py-1 shadow-lg"
+                  className="absolute right-0 z-10 mt-3 w-56 overflow-hidden rounded-lg border border-borda bg-superficie py-1 shadow-lg"
                 >
                   <button
                     type="button"
@@ -124,5 +125,28 @@ export default function Cabecalho({ usuario, onNovaVaga }) {
         />
       ) : null}
     </>
+  );
+}
+
+// Seta do menu da conta: aponta para baixo (fechado) e gira ao abrir —
+// junto do sublinhado, é o que denuncia que o nome é clicável.
+function IconeSeta({ aberta }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`transition-transform duration-150 ${
+        aberta ? "rotate-180" : ""
+      }`}
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   );
 }
