@@ -6,6 +6,7 @@ import controller from "infra/controller.js";
 import { criaClienteGoogle } from "infra/oauth-google.js";
 import user from "models/user.js";
 import session from "models/session.js";
+import usernameDoGoogle from "lib/usernameDoGoogle.js";
 import { NotFoundError, ValidationError } from "infra/errors.js";
 
 const router = createRouter();
@@ -51,7 +52,7 @@ async function getHandler(request, response) {
   // usuário está navegando.
   let novaSessao;
   try {
-    const usuarioEncontrado = await encontraOuCriaUsuario(claims.email);
+    const usuarioEncontrado = await encontraOuCriaUsuario(claims);
     novaSessao = await session.create(usuarioEncontrado.id);
   } catch {
     return falha(response);
@@ -90,31 +91,34 @@ function falha(response) {
   return response.redirect(302, "/login?erro=oauth");
 }
 
-// Vínculo por e-mail: conta existente entra; inexistente nasce com
-// username derivado do e-mail e senha aleatória forte (o login por senha
-// fica sem uso para essas contas — sem fluxo de reset por ora).
-async function encontraOuCriaUsuario(email) {
+// Vínculo por e-mail: conta existente entra; inexistente nasce com o
+// primeiro nome do Google como username e senha aleatória forte (o login
+// por senha fica sem uso para essas contas — sem fluxo de reset por ora).
+async function encontraOuCriaUsuario(claims) {
+  const email = claims.email;
+
   try {
     return await user.findOneByEmail(email);
   } catch (error) {
     if (!(error instanceof NotFoundError)) throw error;
   }
 
-  const prefixo = email.split("@")[0].slice(0, 30) || "google";
+  const nome = usernameDoGoogle(claims);
   const senhaAleatoria = crypto.randomBytes(32).toString("hex");
 
   try {
     return await user.create({
-      username: prefixo,
+      username: nome,
       email,
       password: senhaAleatoria,
     });
   } catch (error) {
     if (!(error instanceof ValidationError)) throw error;
-    // Username em uso: UMA nova tentativa com sufixo aleatório.
+    // Username em uso (nome próprio colide mais que prefixo de e-mail):
+    // UMA nova tentativa com sufixo aleatório.
     const sufixo = crypto.randomBytes(2).toString("hex");
     return await user.create({
-      username: `${prefixo.slice(0, 25)}-${sufixo}`,
+      username: `${nome.slice(0, 25)}-${sufixo}`,
       email,
       password: senhaAleatoria,
     });
