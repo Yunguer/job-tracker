@@ -103,6 +103,19 @@ describe("GET /", () => {
       expect(html).toContain('role="tablist"');
       expect(html).toContain('aria-selected="true"');
     });
+
+    test("vê o menu da conta no cabeçalho", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+
+      const response = await fetch("http://localhost:3000/", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain('aria-label="Abrir menu da conta"');
+      expect(html).toContain(createdUser.username);
+    });
   });
 
   describe("Usuário autenticado com vagas", () => {
