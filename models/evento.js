@@ -57,6 +57,26 @@ async function findAllByVagaIdAndUserId(vagaId, userId) {
   return results.rows.map(formatEvento);
 }
 
+// Quantos eventos o usuário já registrou, somando todas as vagas dele.
+// O JOIN é o que garante o escopo: eventos não têm user_id próprio.
+async function countByUserId(userId) {
+  const results = await database.query({
+    text: `
+      SELECT
+        count(*)::int AS total
+      FROM
+        eventos
+      INNER JOIN
+        vagas ON vagas.id = eventos.vaga_id
+      WHERE
+        vagas.user_id = $1
+      ;`,
+    values: [userId],
+  });
+
+  return results.rows[0].total;
+}
+
 function eventoNaoEncontrado() {
   return new NotFoundError({
     message: "O evento não foi encontrado no sistema.",
@@ -259,6 +279,7 @@ function dataLocalDeHoje() {
 const evento = {
   create,
   findAllByVagaIdAndUserId,
+  countByUserId,
   update,
   deleteByIdAndVagaIdAndUserId,
 };
