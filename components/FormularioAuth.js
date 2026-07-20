@@ -1,5 +1,5 @@
 import Head from "next/head";
-import Trilho from "components/Trilho.js";
+import PreviaDoProduto from "components/PreviaDoProduto.js";
 import useTema from "lib/useTema.js";
 import { IconeLua, IconeSol } from "components/IconesTema.js";
 
@@ -40,10 +40,10 @@ export function FormularioAuth({
             />
             Job Tracker
           </p>
-          {/* O trilho aqui é decorativo (a promessa do produto) — some da
-              árvore de acessibilidade. */}
-          <div aria-hidden="true" className="mt-10 max-w-md opacity-60">
-            <Trilho etapa="oferta" />
+          {/* A prévia é decorativa (a promessa do produto, com dados
+              fictícios) — some da árvore de acessibilidade. */}
+          <div aria-hidden="true" className="mt-10 opacity-80">
+            <PreviaDoProduto />
           </div>
           <p className="mt-8 max-w-md text-sm text-suave">
             Cada candidatura no seu trilho: da primeira pesquisa à oferta, com a
