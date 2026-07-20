@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ETAPAS, ETAPAS_LEGIVEIS } from "lib/etapas.js";
 import useEscapeKey from "lib/useEscapeKey.js";
+import { diasDesdeAplicacao, frasePorDias } from "lib/tempoDeAplicacao.js";
 
 // Card da vaga no board: lombada na cor da etapa (borda esquerda), cargo,
 // empresa, badge de dias e o menu que move o card de etapa. O Link e o
@@ -107,20 +108,12 @@ export default function VagaCard({ vaga, onMover }) {
   );
 }
 
-// "Aplicada hoje" / "Aplicada há N dia(s)". A data chega como "YYYY-MM-DD"
-// e é interpretada no fuso local (new Date(ano, mes, dia)) para casar com o
-// formatDataAplicacao do model; data futura não ganha badge.
+// "Aplicada hoje" / "Aplicada há N dia(s)". A conta e a frase vêm de
+// lib/tempoDeAplicacao.js, o mesmo par que o perfil usa — é o que garante
+// que as duas telas digam a mesma coisa. Data futura não ganha badge.
 function badgeAplicacao(dataAplicacao) {
-  if (!dataAplicacao) return null;
+  const dias = diasDesdeAplicacao(dataAplicacao);
+  if (dias === null) return null;
 
-  const [ano, mes, dia] = dataAplicacao.split("-").map(Number);
-  const aplicada = new Date(ano, mes - 1, dia);
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-
-  const dias = Math.round((hoje - aplicada) / 86400000);
-  if (dias < 0) return null;
-  if (dias === 0) return "Aplicada hoje";
-  if (dias === 1) return "Aplicada há 1 dia";
-  return `Aplicada há ${dias} dias`;
+  return `Aplicada ${frasePorDias(dias)}`;
 }

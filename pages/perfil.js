@@ -3,6 +3,7 @@ import Cabecalho from "components/Cabecalho.js";
 import { ETAPAS, ETAPAS_LEGIVEIS } from "lib/etapas.js";
 import { redirecionaSeAnonimo } from "lib/autenticacao-ssr.js";
 import resumoDasVagas from "lib/resumoDasVagas.js";
+import { frasePorDias } from "lib/tempoDeAplicacao.js";
 import vaga from "models/vaga.js";
 import evento from "models/evento.js";
 
@@ -119,7 +120,7 @@ export default function Perfil({ usuario, resumo, totalEventos }) {
                       {`${resumo.esperaMaisLonga.cargo} — ${resumo.esperaMaisLonga.empresa}`}
                     </p>
                     <p className="dado mt-1 text-sm text-suave">
-                      {`Aplicada há ${resumo.esperaMaisLonga.dias} dias.`}
+                      {`Aplicada ${frasePorDias(resumo.esperaMaisLonga.dias)}.`}
                     </p>
                   </div>
                 ) : null}
