@@ -74,7 +74,10 @@ async function deleteHandler(request, response) {
     });
   }
 
-  const deletedUser = await user.deleteById(userFound.id);
+  // Numa corrida de dois DELETEs na mesma sessão, o segundo não acha mais
+  // a linha: a conta está excluída do mesmo jeito, então responde com o
+  // que já tínhamos em mãos em vez de estourar 500.
+  const deletedUser = (await user.deleteById(userFound.id)) ?? userFound;
   controller.clearSessionCookie(response);
 
   response.setHeader(
