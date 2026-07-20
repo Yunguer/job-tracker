@@ -1,5 +1,6 @@
 import setCookieParser from "set-cookie-parser";
 import orchestrator from "tests/orchestrator.js";
+import database from "infra/database.js";
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -90,11 +91,14 @@ describe("DELETE /api/v1/user", () => {
       expect(await depois.json()).toEqual({ user: null });
     });
 
-    test("as vagas do usuário somem junto (cascade)", async () => {
+    test("as vagas e os eventos somem junto (cascade)", async () => {
       const { createdUser, cookie } = await criaUsuarioLogado();
-      await orchestrator.createVaga(createdUser.id, {
+      const vagaCriada = await orchestrator.createVaga(createdUser.id, {
         empresa: "CascataCorp",
         cargo: "Dev",
+      });
+      await orchestrator.createEvento(vagaCriada.id, createdUser.id, {
+        titulo: "Evento que some com a conta",
       });
 
       const response = await excluiConta(cookie, {
@@ -102,12 +106,19 @@ describe("DELETE /api/v1/user", () => {
       });
       expect(response.status).toBe(200);
 
-      // Sem sessão válida, o board da API responde 401 — e o usuário não
-      // existe mais para reabrir uma.
-      const vagasDepois = await fetch("http://localhost:3000/api/v1/vagas", {
-        headers: { Cookie: cookie },
+      // Prova direta no banco: só a sessão morta não diz nada sobre os
+      // dados — o cascade tem que ter levado vagas e eventos junto.
+      const vagasRestantes = await database.query({
+        text: "SELECT count(*)::int AS total FROM vagas WHERE user_id = $1;",
+        values: [createdUser.id],
       });
-      expect(vagasDepois.status).toBe(401);
+      expect(vagasRestantes.rows[0].total).toBe(0);
+
+      const eventosRestantes = await database.query({
+        text: "SELECT count(*)::int AS total FROM eventos WHERE vaga_id = $1;",
+        values: [vagaCriada.id],
+      });
+      expect(eventosRestantes.rows[0].total).toBe(0);
     });
   });
 });
