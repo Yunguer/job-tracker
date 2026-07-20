@@ -28,6 +28,13 @@ describe("GET /cadastro", () => {
 
       expect(response.status).toBe(200);
     });
+
+    test("vê o botão de entrar com Google", async () => {
+      const response = await fetch("http://localhost:3000/cadastro");
+
+      const html = await response.text();
+      expect(html).toContain("Entrar com Google");
+    });
   });
 
   describe("Usuário autenticado", () => {
