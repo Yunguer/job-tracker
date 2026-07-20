@@ -58,6 +58,25 @@ describe("GET /perfil", () => {
       expect(html).toContain("12 dias");
     });
 
+    test("vaga aplicada hoje aparece como hoje, não como 0 dias", async () => {
+      const createdUser = await orchestrator.createUser();
+      const sessionObject = await orchestrator.createSession(createdUser.id);
+      await orchestrator.createVaga(createdUser.id, {
+        empresa: "HojeCorp",
+        cargo: "Dev",
+        etapa: "aplicado",
+        data_aplicacao: dataLocalISO(0),
+      });
+
+      const response = await fetch("http://localhost:3000/perfil", {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      const html = await response.text();
+      expect(html).toContain("Aplicada hoje.");
+      expect(html).not.toContain("há 0 dias");
+    });
+
     test("sem vagas, vê o convite em vez dos números", async () => {
       const createdUser = await orchestrator.createUser();
       const sessionObject = await orchestrator.createSession(createdUser.id);
