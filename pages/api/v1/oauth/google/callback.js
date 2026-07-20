@@ -46,8 +46,16 @@ async function getHandler(request, response) {
     return falha(response);
   }
 
-  const usuarioEncontrado = await encontraOuCriaUsuario(claims.email);
-  const novaSessao = await session.create(usuarioEncontrado.id);
+  // Vínculo e sessão também protegidos: erro aqui (banco fora do ar,
+  // corrida de e-mail duplicado no create) NUNCA pode virar JSON — o
+  // usuário está navegando.
+  let novaSessao;
+  try {
+    const usuarioEncontrado = await encontraOuCriaUsuario(claims.email);
+    novaSessao = await session.create(usuarioEncontrado.id);
+  } catch {
+    return falha(response);
+  }
 
   const base = {
     path: "/",

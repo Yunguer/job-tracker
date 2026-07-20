@@ -6,6 +6,8 @@ const nextConfig = {
   // evita o ERR_REQUIRE_ESM.
   transpilePackages: [
     "arctic",
+    "@oslojs/asn1",
+    "@oslojs/binary",
     "@oslojs/crypto",
     "@oslojs/encoding",
     "@oslojs/jwt",
