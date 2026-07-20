@@ -86,6 +86,18 @@ export default function Cabecalho({ usuario, onNovaVaga }) {
                   role="menu"
                   className="absolute right-0 z-10 mt-3 w-56 overflow-hidden rounded-lg border border-borda bg-superficie py-1 shadow-lg"
                 >
+                  <Link
+                    href="/perfil"
+                    role="menuitem"
+                    onClick={() => setMenuAberto(false)}
+                    className="block w-full px-4 py-2 text-left text-sm text-principal transition-colors hover:bg-superficie-2 focus-visible:bg-superficie-2 focus-visible:outline-none"
+                  >
+                    Meu perfil
+                  </Link>
+                  <span
+                    aria-hidden="true"
+                    className="my-1 block h-px bg-borda"
+                  />
                   <button
                     type="button"
                     role="menuitem"
