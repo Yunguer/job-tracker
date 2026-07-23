@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import fetcher from "lib/fetcher.js";
 import { FormularioAuth, Campo } from "components/FormularioAuth.js";
+import Metadados from "components/Metadados.js";
 import { redirecionaSeAutenticado } from "lib/autenticacao-ssr.js";
 
 export async function getServerSideProps(context) {
@@ -41,46 +42,54 @@ export default function Cadastro() {
   }
 
   return (
-    <FormularioAuth
-      titulo="Criar conta"
-      subtitulo="Organize suas candidaturas em um só lugar."
-      onSubmit={cadastrar}
-      erro={erro}
-      textoBotao={enviando ? "Criando…" : "Criar conta"}
-      enviando={enviando}
-      rodape={
-        <>
-          Já tem conta?{" "}
-          <Link href="/login" className="text-acento hover:underline">
-            Entrar
-          </Link>
-        </>
-      }
-    >
-      <Campo
-        id="username"
-        rotulo="Nome de usuário"
-        type="text"
-        value={username}
-        onChange={setUsername}
-        autoComplete="username"
+    <>
+      <Metadados
+        titulo="Criar conta"
+        descricao="Crie sua conta no Job Tracker e organize suas candidaturas em um quadro kanban."
+        caminho="/cadastro"
+        indexavel
       />
-      <Campo
-        id="email"
-        rotulo="E-mail"
-        type="email"
-        value={email}
-        onChange={setEmail}
-        autoComplete="email"
-      />
-      <Campo
-        id="senha"
-        rotulo="Senha"
-        type="password"
-        value={senha}
-        onChange={setSenha}
-        autoComplete="new-password"
-      />
-    </FormularioAuth>
+      <FormularioAuth
+        titulo="Criar conta"
+        subtitulo="Organize suas candidaturas em um só lugar."
+        onSubmit={cadastrar}
+        erro={erro}
+        textoBotao={enviando ? "Criando…" : "Criar conta"}
+        enviando={enviando}
+        rodape={
+          <>
+            Já tem conta?{" "}
+            <Link href="/login" className="text-acento hover:underline">
+              Entrar
+            </Link>
+          </>
+        }
+      >
+        <Campo
+          id="username"
+          rotulo="Nome de usuário"
+          type="text"
+          value={username}
+          onChange={setUsername}
+          autoComplete="username"
+        />
+        <Campo
+          id="email"
+          rotulo="E-mail"
+          type="email"
+          value={email}
+          onChange={setEmail}
+          autoComplete="email"
+        />
+        <Campo
+          id="senha"
+          rotulo="Senha"
+          type="password"
+          value={senha}
+          onChange={setSenha}
+          autoComplete="new-password"
+        />
+      </FormularioAuth>
+    </>
   );
 }

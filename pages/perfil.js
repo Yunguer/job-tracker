@@ -1,5 +1,5 @@
-import Head from "next/head";
 import Cabecalho from "components/Cabecalho.js";
+import Metadados from "components/Metadados.js";
 import { ETAPAS, ETAPAS_LEGIVEIS } from "lib/etapas.js";
 import { redirecionaSeAnonimo } from "lib/autenticacao-ssr.js";
 import resumoDasVagas from "lib/resumoDasVagas.js";
@@ -30,9 +30,11 @@ export async function getServerSideProps(context) {
 export default function Perfil({ usuario, resumo, totalEventos }) {
   return (
     <>
-      <Head>
-        <title>Perfil · Job Tracker</title>
-      </Head>
+      <Metadados
+        titulo="Perfil"
+        descricao="Seu panorama de candidaturas."
+        caminho="/perfil"
+      />
       <div className="flex min-h-screen flex-col">
         <Cabecalho usuario={usuario} />
         <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8 lg:px-8">

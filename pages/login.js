@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import fetcher from "lib/fetcher.js";
 import { FormularioAuth, Campo } from "components/FormularioAuth.js";
+import Metadados from "components/Metadados.js";
 import { redirecionaSeAutenticado } from "lib/autenticacao-ssr.js";
 
 export async function getServerSideProps(context) {
@@ -41,38 +42,46 @@ export default function Login({ erroOauth }) {
   }
 
   return (
-    <FormularioAuth
-      titulo="Entrar"
-      subtitulo="Bem-vindo de volta às suas candidaturas."
-      onSubmit={entrar}
-      erro={erro}
-      textoBotao={enviando ? "Entrando…" : "Entrar"}
-      enviando={enviando}
-      rodape={
-        <>
-          Ainda não tem conta?{" "}
-          <Link href="/cadastro" className="text-acento hover:underline">
-            Criar conta
-          </Link>
-        </>
-      }
-    >
-      <Campo
-        id="email"
-        rotulo="E-mail"
-        type="email"
-        value={email}
-        onChange={setEmail}
-        autoComplete="email"
+    <>
+      <Metadados
+        titulo="Entrar"
+        descricao="Entre no Job Tracker e retome o acompanhamento das suas candidaturas de emprego."
+        caminho="/login"
+        indexavel
       />
-      <Campo
-        id="senha"
-        rotulo="Senha"
-        type="password"
-        value={senha}
-        onChange={setSenha}
-        autoComplete="current-password"
-      />
-    </FormularioAuth>
+      <FormularioAuth
+        titulo="Entrar"
+        subtitulo="Bem-vindo de volta às suas candidaturas."
+        onSubmit={entrar}
+        erro={erro}
+        textoBotao={enviando ? "Entrando…" : "Entrar"}
+        enviando={enviando}
+        rodape={
+          <>
+            Ainda não tem conta?{" "}
+            <Link href="/cadastro" className="text-acento hover:underline">
+              Criar conta
+            </Link>
+          </>
+        }
+      >
+        <Campo
+          id="email"
+          rotulo="E-mail"
+          type="email"
+          value={email}
+          onChange={setEmail}
+          autoComplete="email"
+        />
+        <Campo
+          id="senha"
+          rotulo="Senha"
+          type="password"
+          value={senha}
+          onChange={setSenha}
+          autoComplete="current-password"
+        />
+      </FormularioAuth>
+    </>
   );
 }
