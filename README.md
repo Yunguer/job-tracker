@@ -9,12 +9,12 @@ e histórico automático a cada mudança de etapa.
 
 ## Screenshots
 
-|                                    Board                                     |                                Board (dark mode)                                 |
-| :---------------------------------------------------------------------------: | :---------------------------------------------------------------------------: |
+|                                Board                                |                             Board (dark mode)                             |
+| :-----------------------------------------------------------------: | :-----------------------------------------------------------------------: |
 | ![Board do Job Tracker em modo claro](docs/readme-assets/board.png) | ![Board do Job Tracker em modo escuro](docs/readme-assets/board-dark.png) |
 
-|                                     Detalhe da vaga                                     |                                   Login                                    |
-| :---------------------------------------------------------------------------------: | :-------------------------------------------------------------------------: |
+|                                               Detalhe da vaga                                               |                                   Login                                   |
+| :---------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------: |
 | ![Tela de detalhe de uma vaga, com stepper de etapas e linha do tempo](docs/readme-assets/vaga-detalhe.png) | ![Tela de login com e-mail/senha ou Google](docs/readme-assets/login.png) |
 
 ## Funcionalidades
