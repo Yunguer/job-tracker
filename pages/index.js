@@ -1,7 +1,7 @@
 import { useState } from "react";
-import Head from "next/head";
 import useSWR from "swr";
 import Cabecalho from "components/Cabecalho.js";
+import Metadados from "components/Metadados.js";
 import Coluna from "components/Coluna.js";
 import VagaCard from "components/VagaCard.js";
 import Trilho from "components/Trilho.js";
@@ -84,9 +84,11 @@ export default function Board({ usuario, vagasIniciais }) {
 
   return (
     <>
-      <Head>
-        <title>Board · Job Tracker</title>
-      </Head>
+      <Metadados
+        titulo="Board"
+        descricao="Seu quadro de candidaturas."
+        caminho="/"
+      />
       <div className="flex min-h-screen flex-col">
         <Cabecalho usuario={usuario} onNovaVaga={() => setFormAberto(true)} />
         {erro ? (

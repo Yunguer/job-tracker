@@ -1,4 +1,3 @@
-import Head from "next/head";
 import PreviaDoProduto from "components/PreviaDoProduto.js";
 import useTema from "lib/useTema.js";
 import { IconeLua, IconeSol } from "components/IconesTema.js";
@@ -20,9 +19,6 @@ export function FormularioAuth({
 
   return (
     <>
-      <Head>
-        <title>{`${titulo} · Job Tracker`}</title>
-      </Head>
       <div className="relative flex min-h-screen">
         <button
           type="button"

@@ -1,4 +1,3 @@
-import Head from "next/head";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/router";
@@ -9,6 +8,7 @@ import VagaEdicaoForm from "components/VagaEdicaoForm.js";
 import Timeline from "components/Timeline.js";
 import EventoForm from "components/EventoForm.js";
 import ModalConfirmacao from "components/ModalConfirmacao.js";
+import Metadados from "components/Metadados.js";
 import { redirecionaSeAnonimo } from "lib/autenticacao-ssr.js";
 import fetcher from "lib/fetcher.js";
 import vaga from "models/vaga.js";
@@ -91,9 +91,11 @@ export default function DetalheVaga({ usuario, vagaInicial, eventosIniciais }) {
 
   return (
     <>
-      <Head>
-        <title>{`${vagaAtual.cargo} · Job Tracker`}</title>
-      </Head>
+      <Metadados
+        titulo={vagaAtual.cargo}
+        descricao={`Detalhes da candidatura em ${vagaAtual.empresa}.`}
+        caminho={`/vagas/${vagaAtual.id}`}
+      />
       <div className="flex min-h-screen flex-col">
         <Cabecalho usuario={usuario} />
         <main className="mx-auto w-full max-w-7xl px-4 pb-10 lg:px-8">
