@@ -6,6 +6,9 @@ describe("montaRobots", () => {
     expect(txt).toContain("User-agent: *");
     expect(txt).toContain("Allow: /login");
     expect(txt).toContain("Disallow: /api");
+    expect(txt).toContain("Allow: /cadastro");
+    expect(txt).toContain("Disallow: /perfil");
+    expect(txt).toContain("Disallow: /vagas");
     expect(txt).toContain(
       "Sitemap: https://job-tracker-beige-five.vercel.app/sitemap.xml",
     );
